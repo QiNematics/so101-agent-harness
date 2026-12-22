@@ -9,6 +9,12 @@ visual perception, and autonomous skill execution.**
 ![Hardware](https://img.shields.io/badge/Hardware-SO--101-green)
 ![Status](https://img.shields.io/badge/Status-In_Development-blueviolet)
 
+<p align="center">
+  <a href="#assembly-photos"><img src="assets/images/hardware/so101-overview.jpg" width="720" alt="Black SO-101 leader arm with a handgrip in front of the white follower arm, both clamped to the workbench"></a>
+  <br>
+  <em>The black leader controls the white follower during teleoperation.</em>
+</p>
+
 ## Overview
 
 This project explores how a robotic agent can execute physical
@@ -107,6 +113,18 @@ Current implementation progress is tracked below.
 | GPU | NVIDIA GeForce RTX 4080 |
 | GPU Memory | 16 GB |
 | Camera System | Dual RGB cameras, planned |
+
+### Assembly photos
+
+The two arms each use six servos. The labels keep the leader and follower sets separate while assigning the same joint IDs on both arms.
+
+| 1. Servo layout | 2. Controller boards |
+| :--- | :--- |
+| [![Twelve servos arranged in two numbered rows](assets/images/hardware/servo-layout.jpg)](assets/images/hardware/servo-layout.jpg) | [![Two USB controller boards beside the labeled servos](assets/images/hardware/controller-boards.jpg)](assets/images/hardware/controller-boards.jpg) |
+| **3. Arm assembly** | **4. Cable routing** |
+| [![Partially assembled black arm with the servo horn exposed](assets/images/hardware/arm-assembly.jpg)](assets/images/hardware/arm-assembly.jpg) | [![Servo leads routed along the leader arm from the base to the handle](assets/images/hardware/cable-routing.jpg)](assets/images/hardware/cable-routing.jpg) |
+
+[Joint IDs and hardware configuration](docs/hardware_setup.md#motor-mapping)
 
 ## Software Environment
 
