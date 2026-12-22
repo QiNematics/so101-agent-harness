@@ -74,8 +74,9 @@ Current implementation progress is tracked below.
 
 ### Phase 2 — Perception and Data Collection
 
-- [ ] Integrate dual RGB cameras
-- [ ] Validate synchronized observations
+- [x] Integrate wrist and overhead RGB cameras
+- [x] [Verify dual-camera recording during teleoperation](docs/experiment_log.md#exp-005--dual-camera-integration)
+- [ ] Validate camera observations against joint states and actions
 - [ ] Record five pilot demonstrations
 - [ ] Collect the first 50 successful demonstrations
 - [ ] Validate dataset quality
@@ -112,7 +113,7 @@ Current implementation progress is tracked below.
 | Follower Power Supply | 5V 4A |
 | GPU | NVIDIA GeForce RTX 4080 |
 | GPU Memory | 16 GB |
-| Camera System | Dual RGB cameras, planned |
+| Camera System | [Wrist and overhead RGB cameras](docs/hardware_setup.md#camera-configuration), 640 × 480 MJPG input |
 
 ### Assembly photos
 
@@ -225,7 +226,8 @@ source configs/local/robot.env
 
 ### Safety
 
-The diagnostic scripts initiate physical robot teleoperation.
+The motor diagnostics initiate physical robot teleoperation.
+The wrist and dual-camera recorders operate independently of the arms.
 
 Before operating the robot:
 
@@ -248,9 +250,9 @@ Before operating the robot:
 
 **v0.1.0 — Hardware Bring-up and Teleoperation**
 
-Hardware commissioning and manual teleoperation have been
-completed. The next milestone is camera integration and
-demonstration collection.
+Both cameras captured a successful green-ball pick-and-place during
+teleoperation at about 29.5 FPS per view. The next step is to record
+five pilot demonstrations with camera images, joint states and actions.
 
 ## Acknowledgements
 
