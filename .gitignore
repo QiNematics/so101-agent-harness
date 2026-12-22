@@ -221,3 +221,41 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# ==========================================
+# SO-101 Robotics Project
+# ==========================================
+
+# Training datasets and recorded episodes
+/datasets/
+*.parquet
+*.mp4
+*.avi
+
+# Model checkpoints
+/checkpoints/
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+
+# Experiment outputs
+/outputs/
+wandb/
+runs/
+logs/
+
+# Local robot configuration
+configs/local/
+calibration/
+
+# Credentials and private settings
+.env
+.env.*
+!.env.example
+*.token
+
+# IDE configuration
+.vscode/
+.idea/
