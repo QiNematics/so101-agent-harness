@@ -314,7 +314,7 @@ def main():
         )
         return
     print(
-        f"连续测试：{11 - a.first} 遍，约 {(11 - a.first) * 2.05:.0f} 分钟。请一直待在手臂旁边，但不要伸手进去。出现任何不对，直接断电。不要关闭这个窗口。"
+        f"连续测试：{11 - a.first} 遍，约 {(11 - a.first) * 2.05:.0f} 分钟。请一直待在手臂旁边。全程人和宠物都不要进入手臂的活动范围，两遍之间也一样。出现任何不对，直接断电。不要关闭这个窗口。"
     )
     done, why = series(arm, geo, a.name, first=a.first)
     flags = arm.torque_flags()
@@ -324,7 +324,7 @@ def main():
         f"完成 {sum(d['ok'] for d in done)} 遍。",
         "扭矩已关，可以靠近手臂。"
         if not any(flags)
-        else "注意：扭矩还开着，手臂靠它撑住，请不要断电或松手，先告诉 Claude。",
+        else "注意：扭矩还开着，手臂靠它撑住，请不要直接断电。先扶稳手臂，再运行 release.py。",
         flush=True,
     )
 

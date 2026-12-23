@@ -154,3 +154,28 @@ class RestArm:
 def test_torque_only_released_in_rest_pose_after_normal_end(off, p, err, released):
     a = RestArm(off, p)
     assert dr.auto_release(a, err) == released and a.on == (not released)
+
+
+@pytest.mark.parametrize(
+    "args,place,corr,shown",
+    [
+        ([], "near", 0.75, "比例修正 0.75"),
+        (["--place", "standard", "--corr", "0"], "standard", 0, "原来的控制器"),
+    ],
+)
+def test_defaults_and_old_settings(args, place, corr, shown, monkeypatch, capsys):
+    """新设置是默认；旧设置可以用选项换回来；开始时会显示。"""
+
+    class Seen(Exception):
+        pass
+
+    def stop(*a, **k):
+        raise Seen
+
+    monkeypatch.setattr(dr, "RealArm", stop)
+    monkeypatch.setattr(dr.sys, "argv", ["draw_real.py", "--p", "32", *args])
+    with pytest.raises(Seen):
+        dr.main()
+    out = capsys.readouterr().out
+    dr.set_tilt(45)
+    assert f"位置：{place}，x = {dr.PLACES[place][0]}" in out and shown in out and "不会动" in out

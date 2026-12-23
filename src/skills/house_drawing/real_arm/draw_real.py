@@ -311,14 +311,14 @@ def main():
     ap.add_argument(
         "--place",
         choices=PLACES,
-        default="standard",
-        help="房子位置：standard = 前三次的位置；near = 靠近底座",
+        default="near",
+        help="房子位置：near = 靠近底座（默认）；standard = 前三次的位置",
     )
     ap.add_argument(
         "--corr",
         type=float,
-        default=0.0,
-        help="关节比例修正，0 到 0.75；0 = 原来的控制器，建议 0.75（真机上重复测试过）",
+        default=0.75,
+        help="关节比例修正，0 到 0.75；默认 0.75（只在 near、P=32 时重复测试过）；0 = 原来的控制器",
     )
     ap.add_argument("--x", type=float, help="房子底边 x [m]，不填就用 --place 的值")
     ap.add_argument("--tilt", type=float, help="夹爪前倾角 [度]，不填就用 --place 的值")
@@ -327,7 +327,12 @@ def main():
         ap.error("--corr 只能在 0 到 0.75 之间，再大在仿真里会来回摆动")
     a.x = a.x if a.x is not None else PLACES[a.place][0]
     a.tilt = a.tilt if a.tilt is not None else PLACES[a.place][1]
-    print(f"位置 {a.place}：x = {a.x} m，前倾 {a.tilt}°，高度 {a.hover} m")
+    print(
+        "=" * 60
+        + f"\n本次设置\n  控制器：{f'比例修正 {a.corr}' if a.corr else '原来的控制器（不加修正）'}\n  位置：{a.place}，x = {a.x} m，前倾 {a.tilt}°，高度 {a.hover} m\n  P：{f'画的时候 {a.p}，结束后恢复 16' if a.p else '不改（16）'}\n  {'会开扭矩，手臂会动。全程人和宠物都不要进入手臂的活动范围，随时能断电' if a.go else '只检查，手臂不会动'}\n  旧设置：--place standard --corr 0\n"
+        + "=" * 60,
+        flush=True,
+    )
     set_tilt(a.tilt)
     f = load_fit()
     off, table = f["offset"], f["table_z"]
