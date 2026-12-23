@@ -156,6 +156,13 @@ def run(
         shake(q, arm.current)
         return q
 
+    def correct(cmd, ref, q, last):
+        """比例修正 + 每拍限幅；结果照样经过 step 里的限位、突跳检查和发抖检测。"""
+        if not corr:
+            return cmd
+        cmd = cmd + np.clip(corr * (ref - q), -MAX_CORR, MAX_CORR)
+        return last + np.clip(cmd - last, -SLEW, SLEW)
+
     def follow(a, b, offset, phase):
         for q in joint_path(a, b, ctrl.max_joint_speed, ctrl.dt):
             m = step(q + offset, phase, q)
@@ -181,15 +188,18 @@ def run(
         for _ in range(50):
             step(q0, "rest", q0)
     off = follow(q0, q_up, np.zeros(5), "raise")
-    if p_new:  # 小幅试动：每个关节 ±2°
+    if p_new:  # 小幅试动：每个关节 ±2°，比例修正也开着，发抖会先在这里出现
+        m, last = read.last, q_up + off
         for k in range(5):
             for i in range(1, 101):
                 qr = q_up + np.eye(5)[k] * np.radians(2) * np.sin(2 * np.pi * i / 100) * np.sin(
                     np.pi * i / 100
                 )
-                step(qr + off, "test", qr)
+                last = correct(qr + off, qr, m, last)
+                m = step(last, "test", qr)
         for _ in range(50):
-            step(q_up + off, "test", q_up)
+            last = correct(q_up + off, q_up, m, last)
+            m = step(last, "test", q_up)
         print("小幅试动通过，没有发抖", flush=True)
     off = follow(q_up, q_above, off, "move")
     c = CartesianController(kin, ctrl, q_above + off)
@@ -202,8 +212,7 @@ def run(
     for ref, (p, v, drawing) in zip(refs, path):
         cmd = c.step(q, p, v, R_DES)
         if corr:
-            cmd = cmd + np.clip(corr * (ref - q), -MAX_CORR, MAX_CORR)
-            cmd = np.clip(last + np.clip(cmd - last, -SLEW, SLEW), c.lo, c.hi)
+            cmd = np.clip(correct(cmd, ref, q, last), c.lo, c.hi)
         q = step(cmd, "draw" if drawing else "pen", ref, p)
         last = cmd
     off = np.clip(last - refs[-1], -0.2, 0.2)
@@ -308,7 +317,7 @@ def main():
         "--corr",
         type=float,
         default=0.0,
-        help="关节比例修正，0 到 0.75；0 = 原来的控制器，仿真建议 0.75（还没在真机上试过）",
+        help="关节比例修正，0 到 0.75；0 = 原来的控制器，建议 0.75（真机上画过一遍，正常）",
     )
     ap.add_argument("--x", type=float, help="房子底边 x [m]，不填就用 --place 的值")
     ap.add_argument("--tilt", type=float, help="夹爪前倾角 [度]，不填就用 --place 的值")

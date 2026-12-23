@@ -15,6 +15,7 @@ T = {
     "run2_p32.npz": "2: P=32",
     "run3_p32_newcal.npz": "3: P=32, new cal",
     "run4_p32_newcal_near.npz": "4: P=32, new cal, near place",
+    "run5_p32_newcal_near_corr.npz": "5: as 4, correction 0.75",
 }
 for f in T:
     L = np.load(record(f))

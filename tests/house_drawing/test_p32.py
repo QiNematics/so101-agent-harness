@@ -64,7 +64,7 @@ def test_faults_hold_and_restore(fault, kind):
 
 
 def test_correction_off_is_the_old_controller_and_on_is_better():
-    """corr=0 的指令和原来的控制器逐拍相同；corr=0.5 走完全程、每拍变化不超限、误差更小。"""
+    """corr=0 的指令和原来的控制器逐拍相同；corr=0.75 走完全程、每拍变化不超限、误差更小。"""
 
     def run(corr):
         a = Arm()
@@ -82,7 +82,7 @@ def test_correction_off_is_the_old_controller_and_on_is_better():
     path = list(dr.cartesian_path(HOUSE, CTRL.dt))
     for i, (p, v, _) in zip(d, path):
         assert np.allclose(c.step(log[i - 1][4], p, v, dr.R_DES), log[i][3], atol=1e-9)
-    log, d, e1 = run(0.5)
+    log, d, e1 = run(0.75)
     T = np.array([r[3] for r in log])
     assert (
         np.abs(np.diff(T[d], axis=0)).max() <= dr.SLEW + 1e-9
@@ -94,5 +94,21 @@ def test_correction_off_is_the_old_controller_and_on_is_better():
 @pytest.mark.parametrize("fault,kind", [("shake", ShakeStop), ("crash", KeyboardInterrupt)])
 def test_correction_keeps_the_safety_stops(fault, kind):
     a = Arm(fault)
-    _, _, err = dr.execute(a, KIN, Q0, *PLAN, HOUSE, CTRL, 32, OLD, corr=0.5)
+    _, _, err = dr.execute(a, KIN, Q0, *PLAN, HOUSE, CTRL, 32, OLD, corr=0.75)
     assert isinstance(err, kind) and a.held == 1 and a.p[-1] == 16
+
+
+def test_shaking_in_the_test_motion_stops_before_drawing():
+    """修正开着时，发抖在小幅试动里就会停。"""
+    a = Arm()
+    r = a.read
+
+    def shaky():
+        q = r()
+        if a.p and a.n > 450:
+            q[1] += 5 * RAD * np.sin(2 * np.pi * 9 * a.n * 0.02)
+        return q
+
+    a.read = shaky
+    log, _, err = dr.execute(a, KIN, Q0, *PLAN, HOUSE, CTRL, 32, OLD, corr=0.75)
+    assert isinstance(err, ShakeStop) and log[-1][1] in ("raise", "test") and a.p[-1] == 16
