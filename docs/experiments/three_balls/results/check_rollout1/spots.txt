@@ -1,0 +1,11 @@
+now minus 1718 {'floor glare': (0, 0, 0.99), 'top right object': (2, 0, 0.54), 'wall left low': (0, 0, 0.97), 'mat top edge': (0, 0, 0.99), 'mat corner': (0, 0, 0.99), 'box rim': (0, 0, 0.99)}
+now minus 1701 {'floor glare': (-2, 0, 0.98), 'top right object': (2, 0, 0.76), 'wall left low': (0, 0, 0.96), 'mat top edge': (0, 5, 0.97), 'mat corner': (8, 1, 0.96), 'box rim': (10, 2, 0.94)}
+now minus ep49_idx {'floor glare': (1, -1, 0.95), 'top right object': (0, 0, 0.5), 'wall left low': (0, 2, 0.94), 'mat top edge': (0, 6, 0.98), 'mat corner': (4, 4, 0.97), 'box rim': (5, 5, 0.98)}
+now minus ep21_idx {'floor glare': (2, 1, 0.84), 'top right object': (0, 0, 0.52), 'wall left low': (0, 4, 0.93), 'mat top edge': (2, 16, 0.94), 'mat corner': (2, 11, 0.97), 'box rim': (1, 12, 0.88)}
+pink [143.5 403. ] area 2249
+blue [320.8 159.2] area 1837
+green [ 82.1 215.1] area 1445
+no correction               pink  reach 39.1 angle 12 side 7.9 within3 0 within5 7 nearest ep 31 3.2 cm at px [ 82 386]; next [(27, 3.8), (34, 4.2), (10, 4.6)] inside hull False
+no correction               blue  reach 25.4 angle 31 side 13.1 within3 1 within5 5 nearest ep 38 1.0 cm at px [325 146]; next [(36, 3.4), (24, 3.5), (22, 3.7)] inside hull True
+camera shift +9,+1 removed  pink  reach 39.1 angle 11 side 7.5 within3 1 within5 7 nearest ep 31 2.8 cm at px [ 82 386]; next [(34, 3.9), (27, 4.0), (50, 4.3)] inside hull False
+camera shift +9,+1 removed  blue  reach 25.2 angle 30 side 12.6 within3 2 within5 5 nearest ep 38 1.2 cm at px [325 146]; next [(36, 2.9), (22, 3.3), (24, 3.4)] inside hull True

@@ -1,0 +1,32 @@
+chunk 100 n_action_steps 100 ensemble None
+ep0 on 4.0 grasp 14.7 release 23.5
+ep5 on 3.0 grasp 11.8 release 20.3
+ep12 on 2.0 grasp 11.2 release 23.5
+ep20 on 3.7 grasp 16.2 release 31.6
+ep21 on 0.0 grasp 17.8 release 28.4
+ep30 on 2.0 grasp 15.6 release 30.1
+ep40 on 1.8 grasp 13.4 release 23.2
+ep49 on 2.3 grasp 13.9 release 26.2
+first call 166 ms, later median 8.8 max 21.8
+start    old rest 0-20   MAE [0.9 3.7 5.  0.7 0.2 0.1] p95 [ 2.5 15.4 11.5  1.2  0.6  0.3] max [ 5.1 32.2 23.8  8.3  0.8  0.3] | first-action gap max [ 1.6  5.3 10.4  3.6  0.8  1.5]
+start    new rest 21-49  MAE [0.7 2.1 3.  1.7 0.4 0.1] p95 [2.3 8.2 8.9 5.8 1.9 0.2] max [ 3.5 15.6 16.2 11.5  2.4  0.3] | first-action gap max [1.5 5.7 3.4 4.  0.6 1.6]
+start    all             MAE [0.8 2.9 4.  1.2 0.3 0.1] p95 [ 2.4 11.4 10.4  5.   0.8  0.2] max [ 5.1 32.2 23.8 11.5  2.4  0.3] | first-action gap max [ 1.6  5.7 10.4  4.   0.8  1.6]
+approach old rest 0-20   MAE [0.8 1.8 2.3 1.1 0.4 1.5] p95 [2.1 6.2 7.6 3.1 1.  5.2] max [ 3.3 18.3 16.9  9.1  5.1 15.6] | first-action gap max [ 2.4 12.6 13.   3.9  2.2  5.8]
+approach new rest 21-49  MAE [0.7 2.1 3.1 1.5 0.4 1.2] p95 [1.7 4.8 8.5 4.4 1.3 4.3] max [ 3.8  9.5 19.6 14.5  2.1 16.1] | first-action gap max [ 3.8 10.  13.   4.   1.4  5. ]
+approach all             MAE [0.8 2.  2.7 1.3 0.4 1.4] p95 [1.9 5.6 8.1 3.8 1.1 4.8] max [ 3.8 18.3 19.6 14.5  5.1 16.1] | first-action gap max [ 3.8 12.6 13.   4.   2.2  5.8]
+grasp    old rest 0-20   MAE [0.5 1.5 2.  0.7 0.3 0.7] p95 [1.4 4.3 5.5 2.3 0.8 3. ] max [ 4.   8.1  9.1  4.7  2.5 12.2] | first-action gap max [1.2 3.7 8.9 1.8 2.3 4.6]
+grasp    new rest 21-49  MAE [0.7 2.4 3.4 1.3 0.3 0.8] p95 [1.4 4.3 9.8 4.1 0.8 3.3] max [ 2.3 12.9 22.3 10.2  2.2 13.9] | first-action gap max [1.1 1.5 7.2 3.2 1.6 6.1]
+grasp    all             MAE [0.6 2.  2.7 1.  0.3 0.7] p95 [1.4 4.3 7.8 3.4 0.8 3.1] max [ 4.  12.9 22.3 10.2  2.5 13.9] | first-action gap max [1.2 3.7 8.9 3.2 2.3 6.1]
+release  old rest 0-20   MAE [0.7 0.6 1.  0.9 0.4 2.5] p95 [1.3 1.4 3.  2.7 1.  9.8] max [ 3.   2.8  7.3  9.5  1.6 16.3] | first-action gap max [1.1 2.7 6.  2.6 1.1 6.4]
+release  new rest 21-49  MAE [0.7 0.8 1.1 0.5 0.2 3. ] p95 [ 1.3  2.   2.1  1.3  0.8 12.8] max [ 2.   7.8  6.   2.7  1.9 18.6] | first-action gap max [1.4 2.5 7.  1.9 0.9 7.4]
+release  all             MAE [0.7 0.7 1.1 0.7 0.3 2.7] p95 [ 1.3  1.6  2.5  1.6  0.9 11.7] max [ 3.   7.8  7.3  9.5  1.9 18.6] | first-action gap max [1.4 2.7 7.  2.6 1.1 7.4]
+== start frame of all 50 episodes: gap of first action to state; motion inside the first chunk
+['pan', 'lift', 'elbow', 'wflex', 'wroll', 'grip']
+gap median [0.9 4.4 2.  1.9 0.4 1.5] max [ 1.7  6.7 10.   5.   0.9  1.8] argmax ep [24 31  7 16  6 26]
+largest arm-joint move within chunk, predicted, per ep [15.3 15.4 19.8 15.3 27.5  5.9 12.3 30.5 41.1 42.1 31.4 33.3 43.9 34.2 33.6 35.8 36.2 41.4 28.4 35.8 26.1  5.3 25.8 32.7 34.7 38.3 45.4 16.1 25.7 36.9 25.  38.4 42.2 30.5 55.4 35.8 22.1 51.6 30.3
+ 35.7 35.4 50.4 51.3 16.9 19.1 24.7 45.9 24.8 39.  35.5]
+recorded                                           [ 0.   0.1 15.  12.5 26.5  6.   2.7 23.1 28.3 41.  36.6 29.2 45.7 26.5 29.6 31.4 31.3 38.9 15.  36.7  0.   1.5 25.  40.1 31.  32.1 39.5  2.8  4.  36.5 22.8 36.1 27.7 28.2 44.3 29.5 21.8 43.2 26.5
+ 32.3 33.1 46.2 46.7 13.7 17.1 20.2 36.6 18.6 30.8 27.8]
+== chunk joins every 100 steps on recorded observations: next first action minus last action of the previous chunk
+joins 102 median [0.6 1.1 1.5 1.1 0.2 0.2] p95 [2.8 7.2 7.8 4.3 1.7 3.4] max [10.1 13.1 25.6 11.5  2.6 10.6]
+first action vs state at those points max [ 6.6 16.  14.6  6.9  1.9  8.6]

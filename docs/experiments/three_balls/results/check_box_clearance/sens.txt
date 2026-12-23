@@ -1,0 +1,6 @@
+offset [0. 0.] px err 5.4 table -30 box height 42 mm, finger at release minus rim median 8 mm
+offset [-1.9 -7.2] px err 5.4 table -0 box height 79 mm, finger at release minus rim median -20 mm
+offset [-4.  -7.2] px err 5.4 table 10 box height 85 mm, finger at release minus rim median -25 mm
+offset [ 0.  -7.2] px err 5.4 table -10 box height 75 mm, finger at release minus rim median -18 mm
+offset [ -1.9 -10. ] px err 5.5 table 9 box height 85 mm, finger at release minus rim median -25 mm
+offset [-1.9 -4. ] px err 5.3 table -10 box height 61 mm, finger at release minus rim median -5 mm

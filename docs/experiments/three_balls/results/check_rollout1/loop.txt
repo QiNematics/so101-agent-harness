@@ -1,0 +1,32 @@
+grasp->lift s [0.9 1.9 3.5] over box before release [0.8 1.8 4.3] release->leaves (4 deg) [1.7 3.6 5.3 6.4]
+largest arm joint movement in deg: medians predicted/recorded; share stuck = predicted <2 deg in 30 while recorded moves >4 deg within 100
+0 start still                n   578 30: 1.9/1.1 50: 16.6/13.5 60: 26.2/21.9 100: 37.4/36.0 | pred<2 in 30: 50% rec<2 in 30: 54% | pred<1 in 30: 27% | stuck30 & demo moves 49%, of those pred moves >4 within 100: 100%
+1 approach                   n  3365 30: 4.6/4.8 50: 7.5/7.3 60: 9.0/8.5 100: 14.6/14.0 | pred<2 in 30: 18% rec<2 in 30: 19% | pred<1 in 30: 4% | stuck30 & demo moves 15%, of those pred moves >4 within 100: 97%
+2 closed, before lift        n   568 30: 8.2/8.1 50: 15.9/15.4 60: 20.5/18.5 100: 28.9/27.6 | pred<2 in 30: 8% rec<2 in 30: 14% | pred<1 in 30: 2% | stuck30 & demo moves 8%, of those pred moves >4 within 100: 100%
+3 carry                      n  2212 30: 10.0/9.4 50: 15.4/14.2 60: 17.7/16.1 100: 22.8/21.7 | pred<2 in 30: 0% rec<2 in 30: 0% | pred<1 in 30: 0% | stuck30 & demo moves 0%, of those pred moves >4 within 100: 80%
+4 over box, before release   n   586 30: 1.3/1.2 50: 1.8/1.6 60: 2.0/1.7 100: 2.9/2.7 | pred<2 in 30: 70% rec<2 in 30: 74% | pred<1 in 30: 31% | stuck30 & demo moves 23%, of those pred moves >4 within 100: 55%
+5 after release, still       n  1114 30: 3.0/2.5 50: 6.5/6.3 60: 9.0/8.6 100: 20.0/19.9 | pred<2 in 30: 41% rec<2 in 30: 45% | pred<1 in 30: 18% | stuck30 & demo moves 35%, of those pred moves >4 within 100: 92%
+6 return                     n  2986 30: 11.9/10.9 50: 18.4/16.8 60: 21.0/19.2 100: 28.3/25.8 | pred<2 in 30: 9% rec<2 in 30: 6% | pred<1 in 30: 5% | stuck30 & demo moves 1%, of those pred moves >4 within 100: 11%
+7 rest                       n   962 30: 0.3/0.0 50: 0.4/0.0 60: 0.4/0.0 100: 0.6/0.0 | pred<2 in 30: 100% rec<2 in 30: 100% | pred<1 in 30: 97% | stuck30 & demo moves 0%, of those pred moves >4 within 100: nan%
+
+closed loop from release+0.1 s, time left after a release at 24 s is 21 s
+same   noise 0  steps  30: reaches rest in 45 s 60%, in 21 s 60%, median time 11.5
+same   noise 0  steps  50: reaches rest in 45 s 88%, in 21 s 86%, median time 11.7
+same   noise 0  steps  60: reaches rest in 45 s 96%, in 21 s 96%, median time 12.0
+same   noise 0  steps 100: reaches rest in 45 s 94%, in 21 s 92%, median time 13.3
+any    noise 0  steps  30: reaches rest in 45 s 58%, in 21 s 58%, median time 12.0
+any    noise 0  steps  50: reaches rest in 45 s 88%, in 21 s 86%, median time 11.7
+any    noise 0  steps  60: reaches rest in 45 s 96%, in 21 s 96%, median time 14.0
+any    noise 0  steps 100: reaches rest in 45 s 96%, in 21 s 96%, median time 13.3
+other  noise 0  steps  30: reaches rest in 45 s 70%, in 21 s 70%, median time 12.0
+other  noise 0  steps  50: reaches rest in 45 s 92%, in 21 s 90%, median time 11.7
+other  noise 0  steps  60: reaches rest in 45 s 98%, in 21 s 98%, median time 12.0
+other  noise 0  steps 100: reaches rest in 45 s 100%, in 21 s 98%, median time 13.3
+any    noise 1.0  steps  30: reaches rest in 45 s 88%, in 21 s 88%, median time 12.0
+any    noise 1.0  steps  50: reaches rest in 45 s 96%, in 21 s 96%, median time 11.7
+any    noise 1.0  steps  60: reaches rest in 45 s 100%, in 21 s 100%, median time 12.0
+any    noise 1.0  steps 100: reaches rest in 45 s 98%, in 21 s 96%, median time 13.3
+any    noise 2.0  steps  30: reaches rest in 45 s 90%, in 21 s 82%, median time 12.0
+any    noise 2.0  steps  50: reaches rest in 45 s 98%, in 21 s 96%, median time 13.3
+any    noise 2.0  steps  60: reaches rest in 45 s 98%, in 21 s 98%, median time 12.0
+any    noise 2.0  steps 100: reaches rest in 45 s 98%, in 21 s 98%, median time 13.3

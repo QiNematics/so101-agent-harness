@@ -1,0 +1,12 @@
+lag 2 steps 30 ok 28 /50; stuck in phase {'5 after release, still': 21, '6 return': 1}
+lag 2 steps 50 ok 42 /50; stuck in phase {'5 after release, still': 5, '6 return': 3}
+lag 2 steps 60 ok 47 /50; stuck in phase {'5 after release, still': 1, '6 return': 2}
+lag 2 steps 100 ok 49 /50; stuck in phase {'6 return': 1}
+lag 4 steps 30 ok 29 /50; stuck in phase {'5 after release, still': 17, '6 return': 4}
+lag 4 steps 50 ok 44 /50; stuck in phase {'5 after release, still': 4, '6 return': 2}
+lag 4 steps 60 ok 48 /50; stuck in phase {'5 after release, still': 1, '6 return': 1}
+lag 4 steps 100 ok 48 /50; stuck in phase {'6 return': 2}
+lag 8 steps 30 ok 25 /50; stuck in phase {'5 after release, still': 18, '6 return': 7}
+lag 8 steps 50 ok 41 /50; stuck in phase {'5 after release, still': 7, '6 return': 2}
+lag 8 steps 60 ok 47 /50; stuck in phase {'5 after release, still': 1, '6 return': 2}
+lag 8 steps 100 ok 49 /50; stuck in phase {'6 return': 1}

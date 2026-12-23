@@ -1,0 +1,35 @@
+box side y>=9, middle 5..9, other side <5: counts 19 14 17
+reach > 33 18; reach > 34 11; reach > 35 8; reach > 36 3; reach > 37 3; reach > 38 2; 
+view from the arm: middle far (5<=y<9, reach>34)                 2  episodes(from 1) [10, 14]
+view from the arm: middle far, reach>36                          0  episodes(from 1) []
+view from the arm: left near (box side y>=9, reach<28)           5  episodes(from 1) [15, 22, 24, 36, 38]
+... reach<26                                                     4  episodes(from 1) [15, 24, 36, 38]
+picture: middle column, top (py<200)                             6  episodes(from 1) [3, 4, 6, 7, 19, 33]
+picture: middle, bottom (py>=295)                                4  episodes(from 1) [14, 20, 27, 32]
+picture: left column, bottom (py>=295)                           6  episodes(from 1) [8, 10, 29, 31, 34, 50]
+picture: left column, py>=340                                    2  episodes(from 1) [31, 50]
+picture: left column, 200..295                                   9  episodes(from 1) [2, 13, 21, 23, 37, 40, 44, 46, 49]
+extremes: farthest [(31, np.float64(38.5), [82, 386]), (25, np.float64(38.0), [277, 376]), (50, np.float64(37.5), [63, 363]), (34, np.float64(35.9), [100, 338]), (27, np.float64(35.8), [188, 341]), (45, np.float64(35.5), [300, 326]), (29, np.float64(35.2), [87, 324]), (20, np.float64(35.1), [199, 327])] nearest [(24, np.float64(22.1), [317, 113]), (38, np.float64(24.6), [325, 146]), (3, np.float64(25.4), [214, 173]), (36, np.float64(25.5), [266, 170]), (15, np.float64(25.8), [250, 176]), (33, np.float64(25.8), [219, 178]), (4, np.float64(26.0), [229, 180]), (6, np.float64(26.2), [197, 184])]
+
+thirds by reach: near 22.1-28.2, middle -33.0, far -38.5 cm
+tilt deg                 median near/mid/far [5.6, 18.4, 27.7] max |.| 41.2 spearman with reach 0.91
+shoulder_lift            median near/mid/far [35.9, 45.5, 60.5] max |.| 73.3 spearman with reach 0.87
+elbow_flex               median near/mid/far [-15.8, -30.5, -53.8] max |.| 73.9 spearman with reach -0.83
+wrist_flex               median near/mid/far [76.3, 67.0, 61.3] max |.| 90.9 spearman with reach -0.37
+approach s               median near/mid/far [11.2, 10.6, 11.6] max |.| 17.8 spearman with reach 0.11
+last 8 cm s              median near/mid/far [nan, nan, 8.5] max |.| nan spearman with reach 0.14
+|a-s| lift last 1 s      median near/mid/far [1.5, 1.8, 2.1] max |.| 4.0 spearman with reach 0.51
+|a-s| elbow last 1 s     median near/mid/far [4.0, 3.6, 4.2] max |.| 5.2 spearman with reach 0.21
+closings before release  median near/mid/far [1.0, 1.0, 1.0] max |.| 1.0 spearman with reach 0.13
+chunk 100 n_action_steps 100 ensemble None
+
+model vs recorded (training data), tip distance mm averaged over the 100-step chunk
+approach near/mid/far [10.1, 10.8, 10.2] sparse(5cm neighbours<=13, n=20)/dense(n=15) [10.0, 10.5] spearman reach -0.07 neighbours 0.01 | lift,elbow deg near [2.1 2.2] far [2.3 2.9]
+grasp near/mid/far [10.7, 10.3, 10.4] sparse(5cm neighbours<=13, n=20)/dense(n=15) [10.5, 10.7] spearman reach -0.14 neighbours -0.12 | lift,elbow deg near [1.8 2.2] far [1.9 2.8]
+
+brightness now 57.8
+pink [496 256] area 1171 table reach 35.3 angle 43
+green [278 240] area 2118 table reach 30.3 angle 23
+blue [ 78 375] area 2107 table reach 38.0 angle 7
+box moved px since 17:01 10 2 0.92
+mat right top moved px since 17:01 8 1 0.99
