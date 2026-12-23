@@ -1,0 +1,10 @@
+export FOLLOWER_PORT=${FOLLOWER_PORT:?set it first, see configs/robot.env.example}
+export LEADER_PORT=${LEADER_PORT:?set it first, see configs/robot.env.example}
+export FOLLOWER_ID=follower
+export LEADER_ID=leader
+export WRIST_CAM=/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9:1.0-video-index0
+export FRONT_CAM=CHANGE_ME
+export DATASET=local/so101_three_balls
+export DATA_ROOT=$HOME/three_balls/data/so101_three_balls
+export CAMERAS="{ wrist: {type: opencv, index_or_path: $WRIST_CAM, width: 640, height: 480, fps: 30, fourcc: MJPG}, front: {type: opencv, index_or_path: $FRONT_CAM, width: 640, height: 480, fps: 30, fourcc: MJPG}}"
+export RENAME='{"observation.images.front": "observation.images.camera1", "observation.images.wrist": "observation.images.camera2"}'
