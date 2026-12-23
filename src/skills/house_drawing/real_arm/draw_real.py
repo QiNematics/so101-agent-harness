@@ -318,7 +318,7 @@ def main():
         "--corr",
         type=float,
         default=0.0,
-        help="关节比例修正，0 到 0.75；0 = 原来的控制器，建议 0.75（真机上画过一遍，正常）",
+        help="关节比例修正，0 到 0.75；0 = 原来的控制器，建议 0.75（真机上重复测试过）",
     )
     ap.add_argument("--x", type=float, help="房子底边 x [m]，不填就用 --place 的值")
     ap.add_argument("--tilt", type=float, help="夹爪前倾角 [度]，不填就用 --place 的值")

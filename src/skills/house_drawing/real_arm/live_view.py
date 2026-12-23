@@ -202,6 +202,7 @@ def window(port, tag, show=True, freeze=False):
     lab = tk.Label(root)
     lab.pack()
     root.lift()
+    root.bind("<space>", lambda e: (TMP / "live_stop").touch())  # 连续测试时：空格 = 停止测试
 
     def tick():
         update()

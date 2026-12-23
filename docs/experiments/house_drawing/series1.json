@@ -1,0 +1,184 @@
+{
+ "plan": {
+  "order": [
+   "旧新",
+   "新旧",
+   "新旧",
+   "新旧",
+   "旧新"
+  ],
+  "corr": {
+   "旧": 0.0,
+   "新": 0.75
+  },
+  "p": 32,
+  "place": "near",
+  "limits": {
+   "rejected": 5,
+   "overruns": 5,
+   "temp": 45,
+   "temp_rise": 15,
+   "current": 1.0,
+   "swings": 3
+  },
+  "main": "每遍到线的距离 RMS（轮廓 RMS）",
+  "other": [
+   "按时间 RMS",
+   "最大误差",
+   "锯齿"
+  ],
+  "method": "每对算 新-旧，5 对的平均差和 95% 置信区间（t 分布，自由度 4）",
+  "rule": "主指标的置信区间完全在 0 以下，才算新方法更好",
+  "excluded": "第 4、5 次不参加，因为方案是看了它们才定的；所有完成的遍数都报告"
+ },
+ "passes": [
+  {
+   "n": 1,
+   "pair": 1,
+   "method": "旧",
+   "corr": 0.0,
+   "tag": "series1_01",
+   "start": "02:47:04",
+   "temp": [
+    27.0,
+    27.0,
+    26.0,
+    26.0,
+    26.0
+   ],
+   "torque_off": true,
+   "ok": true,
+   "rejected": 0,
+   "overruns": 0,
+   "current": 0.3835,
+   "swings": 1
+  },
+  {
+   "n": 2,
+   "pair": 1,
+   "method": "新",
+   "corr": 0.75,
+   "tag": "series1_02",
+   "start": "02:48:58",
+   "temp": [
+    27.0,
+    27.0,
+    27.0,
+    26.0,
+    26.0
+   ],
+   "torque_off": true,
+   "ok": true,
+   "rejected": 0,
+   "overruns": 0,
+   "current": 0.3835,
+   "swings": 1
+  },
+  {
+   "n": 3,
+   "pair": 2,
+   "method": "新",
+   "corr": 0.75,
+   "tag": "series1_03",
+   "start": "02:50:52",
+   "temp": [
+    27.0,
+    27.0,
+    27.0,
+    26.0,
+    26.0
+   ],
+   "torque_off": true,
+   "ok": true,
+   "rejected": 0,
+   "overruns": 0,
+   "current": 0.377,
+   "swings": 1
+  },
+  {
+   "n": 4,
+   "pair": 2,
+   "method": "旧",
+   "corr": 0.0,
+   "tag": "series1_04",
+   "start": "02:52:54",
+   "temp": [
+    27.0,
+    27.0,
+    28.0,
+    26.0,
+    26.0
+   ],
+   "torque_off": true,
+   "ok": true,
+   "rejected": 0,
+   "overruns": 0,
+   "current": 0.377,
+   "swings": 1
+  },
+  {
+   "n": 5,
+   "pair": 3,
+   "method": "新",
+   "corr": 0.75,
+   "tag": "series1_05",
+   "start": "02:54:48",
+   "temp": [
+    27.0,
+    28.0,
+    28.0,
+    26.0,
+    26.0
+   ],
+   "torque_off": true,
+   "ok": true,
+   "rejected": 0,
+   "overruns": 0,
+   "current": 0.3835,
+   "swings": 1
+  },
+  {
+   "n": 6,
+   "pair": 3,
+   "method": "旧",
+   "corr": 0.0,
+   "tag": "series1_06",
+   "start": "02:56:41",
+   "temp": [
+    27.0,
+    28.0,
+    28.0,
+    26.0,
+    25.0
+   ],
+   "torque_off": true,
+   "ok": true,
+   "rejected": 0,
+   "overruns": 0,
+   "current": 0.4225,
+   "swings": 1
+  },
+  {
+   "n": 7,
+   "pair": 4,
+   "method": "新",
+   "corr": 0.75,
+   "tag": "series1_07",
+   "start": "02:58:35",
+   "temp": [
+    27.0,
+    28.0,
+    29.0,
+    26.0,
+    26.0
+   ],
+   "torque_off": true,
+   "ok": true,
+   "rejected": 0,
+   "overruns": 0,
+   "current": 0.39649999999999996,
+   "swings": 1
+  }
+ ],
+ "stopped": "倒计时期间手臂被动过"
+}
