@@ -48,6 +48,11 @@ class Analyse(unittest.TestCase):
         scene = analyse(picture([(Color.BLUE, IN, 25), (Color.BLUE, MAT, 20)])).scene
         self.assertEqual(scene[Color.BLUE], Place.UNKNOWN)
 
+    def test_reflection_on_the_box_wall(self):
+        image = picture([(Color.PINK, (350, 300), 25)])
+        cv2.rectangle(image, (385, 260), (395, 340), BGR[Color.PINK], -1)
+        self.assertEqual(analyse(image).scene[Color.PINK], Place.ON_MAT)
+
     def test_black_picture(self):
         scene = analyse(np.zeros((480, 640, 3), np.uint8)).scene
         self.assertEqual(set(scene.values()), {Place.UNKNOWN})

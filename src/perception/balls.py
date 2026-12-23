@@ -20,6 +20,7 @@ BALL_VALUE, RIM_VALUE = 60, 110
 RIM_GAP = 11  # 像素；黄边上比它窄的断口会补上，手臂和夹爪比它宽得多
 MIN_BALL_AREA = 150  # 像素；完整的球约 1500 到 2700
 SECOND_BLOB = 0.25  # 第二大的同色块超过最大块的这个比例，就不判断
+REFLECTION = 3  # 长宽比超过它的次要色块，当作球在盒子外壁上的倒影，不理会
 MIN_BOX_AREA = 15000  # 像素；盒口约 26000
 
 
@@ -61,7 +62,9 @@ def analyse(frame: np.ndarray) -> Seen:
         if not len(order) or areas[order[0]] < MIN_BALL_AREA:  # 没看到
             scene[color] = Place.UNKNOWN
             continue
-        if len(order) > 1 and areas[order[1]] > SECOND_BLOB * areas[order[0]]:
+        sides = stats[1:count, [cv2.CC_STAT_WIDTH, cv2.CC_STAT_HEIGHT]]
+        rivals = [i for i in order[1:] if sides[i].max() <= REFLECTION * sides[i].min()]
+        if rivals and areas[rivals[0]] > SECOND_BLOB * areas[order[0]]:
             scene[color] = Place.UNKNOWN  # 有两块差不多大的同色东西，不知道哪块是球
             continue
         centers[color] = x, y = tuple(float(v) for v in middle[order[0] + 1])
