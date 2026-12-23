@@ -180,7 +180,7 @@ so101-agent-harness/
 │   └── evaluation/   # Policy evaluation
 ├── src/
 │   ├── perception/   # Visual perception
-│   ├── skills/       # Manipulation skill interfaces
+│   ├── skills/       # Manipulation skills and interfaces
 │   └── agent/        # Planning and recovery
 ├── tests/            # Automated tests
 └── requirements.txt
@@ -244,6 +244,7 @@ Before operating the robot:
 | [Hardware Setup](docs/hardware_setup.md) | Robot configuration and calibration |
 | [Environment Setup](docs/environment_setup.md) | Software and GPU configuration |
 | [Troubleshooting](docs/troubleshooting.md) | Engineering investigations |
+| [House Drawing](docs/house_drawing.md) ([中文](docs/house_drawing.zh-CN.md)) | Scripted drawing motion, calibration and controller tests |
 | [Experiment Log](docs/experiment_log.md) | Experimental history and planned evaluations |
 
 ## Current Milestone

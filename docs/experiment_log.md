@@ -15,6 +15,7 @@ results and subsequent engineering decisions.
 | EXP-006 | Dataset recording validation | Planned |
 | EXP-007 | ACT baseline training | Planned |
 | EXP-008 | Real-world policy evaluation | Planned |
+| EXP-009 | House drawing with the follower arm | Completed |
 
 ---
 
@@ -187,3 +188,38 @@ Record five pilot episodes of the green-ball task with `lerobot-record`.
 Check both camera views, joint observations, actions and timestamps
 together before collecting 50 successful demonstrations. EXP-005
 captured video and frame timing only.
+
+---
+
+## EXP-009 — House Drawing with the Follower Arm
+
+**2026-12-23 · Completed**
+
+The follower traced a 60 mm house in the air with an empty gripper. All
+errors are computed from the encoders and do not include calibration
+error or gear backlash.
+
+| Run | Setting | RMS error | Maximum error |
+|---|---|---:|---:|
+| 1 | P=16, old calibration | 2.22 mm | 9.07 mm |
+| 2 | P=32, old calibration | 1.22 mm | 4.75 mm |
+| 3 | P=32, new calibration with zero correction | 1.48 mm | 6.63 mm |
+| 4 | As run 3, nearer the base | 1.06 mm | 3.39 mm |
+| 5 | As run 4, with proportional correction 0.75 | 0.82 mm | 3.19 mm |
+
+Each setting ran once, so the table alone does not prove what caused a
+difference. We therefore repeated the comparison of runs 4 and 5 in
+pairs. In 3 complete pairs the contour RMS fell from 0.99 to 0.72 mm
+(95% interval of the difference: 0.13 to 0.41 mm). The series stopped
+after 7 of 10 passes because the arm was touched from outside.
+
+The follower was recalibrated during this work. The servos hold the new
+calibration, and LeRobot needs the matching file. Joint zeros moved by
+up to 5.5°, so earlier recordings are slightly off under the new one.
+
+The servo delay is about 9 ms. Static friction is the main cause of the
+jagged lines. The supply of motor 6 is basically normal, and its rare low
+voltage readings are almost certainly single misreadings.
+
+[Full record, safety rules and commands](house_drawing.md) ·
+[Data](experiments/house_drawing/)
