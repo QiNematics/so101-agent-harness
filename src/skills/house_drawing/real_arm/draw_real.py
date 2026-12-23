@@ -34,6 +34,10 @@ def set_tilt(deg):
     R_DES = np.array([[s, 0, c], [0, 1, 0], [-c, 0, s]])
 
 
+MAX_CORR, SLEW = (
+    0.05,
+    0.012,
+)  # 比例修正最多 [rad]；用比例修正时，目标每拍最多变这么多 [rad]（arm.write 超过 0.02 会拒绝）
 PLACES = {"standard": (0.22, 45), "near": (0.17, 20)}  # 名字：(房子底边 x [m], 夹爪前倾角 [度])
 set_tilt(45)
 
@@ -110,7 +114,8 @@ def plan(kin, geo, q0, grip, house, ctrl, table_z):
     return q_up, q_above, refs
 
 
-def run(arm, kin, q0, q_up, q_above, refs, house, ctrl, p_new=None, log=None, view=None):
+def run(arm, kin, q0, q_up, q_above, refs, house, ctrl, p_new=None, log=None, view=None, corr=0.0):
+    """corr：关节比例修正，0 = 原来的控制器。修正只看当前误差，不累积。"""
     read = ReadingFilter(ctrl)
     log = [] if log is None else log
     shake = ShakeDetector()
@@ -174,14 +179,17 @@ def run(arm, kin, q0, q_up, q_above, refs, house, ctrl, p_new=None, log=None, vi
         print("小幅试动通过，没有发抖", flush=True)
     off = follow(q_up, q_above, off, "move")
     c = CartesianController(kin, ctrl, q_above + off)
-    q = read.last
+    q, last = read.last, q_above + off
     for ref, (p, v, drawing) in zip(refs, cartesian_path(house, ctrl.dt)):
-        q = step(c.step(q, p, v, R_DES), "draw" if drawing else "pen", ref, p)
-    off = np.clip(c.q_target - refs[-1], -0.2, 0.2)
+        cmd = c.step(q, p, v, R_DES)
+        if corr:
+            cmd = cmd + np.clip(corr * (ref - q), -MAX_CORR, MAX_CORR)
+            cmd = np.clip(last + np.clip(cmd - last, -SLEW, SLEW), c.lo, c.hi)
+        q = step(cmd, "draw" if drawing else "pen", ref, p)
+        last = cmd
+    off = np.clip(last - refs[-1], -0.2, 0.2)
     off = (
-        follow(refs[-1], q_up, off, "back")
-        if np.max(np.abs(c.q_target - refs[-1] - off)) < 1e-6
-        else off
+        follow(refs[-1], q_up, off, "back") if np.max(np.abs(last - refs[-1] - off)) < 1e-6 else off
     )
     # 放回原来撑住桌面的姿势；补偿量逐渐归零，避免用力压桌面
     n = 0
@@ -218,7 +226,7 @@ def report(log, kin, tag):
     )
 
 
-def execute(arm, kin, q0, q_up, q_above, refs, house, ctrl, p_new, p_old, view=None):
+def execute(arm, kin, q0, q_up, q_above, refs, house, ctrl, p_new, p_old, view=None, corr=0.0):
     """开扭矩并执行。无论正常结束、发抖还是出错，都会停住、保持扭矩、把 P 改回去。
 
     返回 (日志, 丢弃读数, 异常)。
@@ -226,7 +234,7 @@ def execute(arm, kin, q0, q_up, q_above, refs, house, ctrl, p_new, p_old, view=N
     log, rej, err = [], 0, None
     try:
         arm.enable()
-        _, rej = run(arm, kin, q0, q_up, q_above, refs, house, ctrl, p_new, log, view)
+        _, rej = run(arm, kin, q0, q_up, q_above, refs, house, ctrl, p_new, log, view, corr)
     except BaseException as e:
         err = e
     steps = ([arm.hold] if err and arm.last_target is not None else []) + (
@@ -243,12 +251,12 @@ def execute(arm, kin, q0, q_up, q_above, refs, house, ctrl, p_new, p_old, view=N
 
 
 def sim_job(job):
-    kp, pen, q0, q_up, q_above, refs, house, ctrl, limits, table_z, p_new, tilt = job
+    kp, pen, q0, q_up, q_above, refs, house, ctrl, limits, table_z, p_new, tilt, corr = job
     set_tilt(tilt)
     kin = Kinematics(pen)
     kin.limits = limits
     s = SoftSim(pen, q0, ctrl.dt, table_z, kp)
-    log, _ = run(s, kin, q0, q_up, q_above, refs, house, ctrl, p_new)
+    log, _ = run(s, kin, q0, q_up, q_above, refs, house, ctrl, p_new, corr=corr)
     return kp, log
 
 
@@ -275,9 +283,17 @@ def main():
         default="standard",
         help="房子位置：standard = 前三次的位置；near = 靠近底座",
     )
+    ap.add_argument(
+        "--corr",
+        type=float,
+        default=0.0,
+        help="关节比例修正，0 到 0.75；0 = 原来的控制器，仿真建议 0.5（还没在真机上试过）",
+    )
     ap.add_argument("--x", type=float, help="房子底边 x [m]，不填就用 --place 的值")
     ap.add_argument("--tilt", type=float, help="夹爪前倾角 [度]，不填就用 --place 的值")
     a = ap.parse_args()
+    if not 0 <= a.corr <= 0.75:
+        ap.error("--corr 只能在 0 到 0.75 之间，再大在仿真里会来回摆动")
     a.x = a.x if a.x is not None else PLACES[a.place][0]
     a.tilt = a.tilt if a.tilt is not None else PLACES[a.place][1]
     print(f"位置 {a.place}：x = {a.x} m，前倾 {a.tilt}°，高度 {a.hover} m")
@@ -326,7 +342,21 @@ def main():
         for kp, log in ex.map(
             sim_job,
             [
-                (kp, 0.0, q0, q_up, q_above, refs, house, ctrl, kin.limits, floor, a.p, a.tilt)
+                (
+                    kp,
+                    0.0,
+                    q0,
+                    q_up,
+                    q_above,
+                    refs,
+                    house,
+                    ctrl,
+                    kin.limits,
+                    floor,
+                    a.p,
+                    a.tilt,
+                    a.corr,
+                )
                 for kp in (6, 12, 40)
             ],
         ):
@@ -358,7 +388,9 @@ def main():
         if set(p_old.values()) != {16} or any(g[3] != 1 for g in gains.values()):
             sys.exit("P 不是 16，或舵机没有锁定，没有开扭矩。")
         (HERE / "gains_backup.json").write_text(json.dumps(gains), encoding="utf-8")
-    log, rej, err = execute(arm, kin, q0, q_up, q_above, refs, house, ctrl, a.p, p_old, view)
+    log, rej, err = execute(
+        arm, kin, q0, q_up, q_above, refs, house, ctrl, a.p, p_old, view, a.corr
+    )
     if any(r[1] == "draw" for r in log):
         report(log, kin, tag)
     elif log:

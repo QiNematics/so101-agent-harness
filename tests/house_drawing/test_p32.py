@@ -61,3 +61,38 @@ def test_normal_run_restores_p():
 def test_faults_hold_and_restore(fault, kind):
     a, _, _, err = go(fault)
     assert isinstance(err, kind) and a.held == 1 and a.p[-1] == 16
+
+
+def test_correction_off_is_the_old_controller_and_on_is_better():
+    """corr=0 的指令和原来的控制器逐拍相同；corr=0.5 走完全程、每拍变化不超限、误差更小。"""
+
+    def run(corr):
+        a = Arm()
+        log, _, err = dr.execute(a, KIN, Q0, *PLAN, HOUSE, CTRL, 32, OLD, corr=corr)
+        assert err is None and a.p[-1] == 16
+        d = [i for i, r in enumerate(log) if r[1] in ("pen", "draw")]
+        return (
+            log,
+            d,
+            np.sqrt(np.mean([np.sum((KIN.pose(log[i][4])[0] - log[i][5]) ** 2) for i in d])),
+        )
+
+    log, d, e0 = run(0.0)
+    c = dr.CartesianController(KIN, CTRL, log[d[0] - 1][3])
+    path = list(dr.cartesian_path(HOUSE, CTRL.dt))
+    for i, (p, v, _) in zip(d, path):
+        assert np.allclose(c.step(log[i - 1][4], p, v, dr.R_DES), log[i][3], atol=1e-9)
+    log, d, e1 = run(0.5)
+    T = np.array([r[3] for r in log])
+    assert (
+        np.abs(np.diff(T[d], axis=0)).max() <= dr.SLEW + 1e-9
+        and np.abs(np.diff(T, axis=0)).max() < 0.02
+        and e1 < e0
+    )
+
+
+@pytest.mark.parametrize("fault,kind", [("shake", ShakeStop), ("crash", KeyboardInterrupt)])
+def test_correction_keeps_the_safety_stops(fault, kind):
+    a = Arm(fault)
+    _, _, err = dr.execute(a, KIN, Q0, *PLAN, HOUSE, CTRL, 32, OLD, corr=0.5)
+    assert isinstance(err, kind) and a.held == 1 and a.p[-1] == 16
