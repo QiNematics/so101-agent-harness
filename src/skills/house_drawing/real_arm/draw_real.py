@@ -34,6 +34,7 @@ def set_tilt(deg):
     R_DES = np.array([[s, 0, c], [0, 1, 0], [-c, 0, s]])
 
 
+PLACES = {"standard": (0.22, 45), "near": (0.17, 20)}  # 名字：(房子底边 x [m], 夹爪前倾角 [度])
 set_tilt(45)
 
 
@@ -268,9 +269,18 @@ def main():
     ap.add_argument("--view", action="store_true", help="打开实时轨迹窗口")
     ap.add_argument("--tag", help="记录的名字")
     ap.add_argument("--hover", type=float, default=0.08, help="夹爪尖离桌面 [m]")
-    ap.add_argument("--x", type=float, default=0.22, help="房子底边 x [m]")
-    ap.add_argument("--tilt", type=float, default=45, help="夹爪前倾角 [度]")
+    ap.add_argument(
+        "--place",
+        choices=PLACES,
+        default="standard",
+        help="房子位置：standard = 前三次的位置；near = 靠近底座",
+    )
+    ap.add_argument("--x", type=float, help="房子底边 x [m]，不填就用 --place 的值")
+    ap.add_argument("--tilt", type=float, help="夹爪前倾角 [度]，不填就用 --place 的值")
     a = ap.parse_args()
+    a.x = a.x if a.x is not None else PLACES[a.place][0]
+    a.tilt = a.tilt if a.tilt is not None else PLACES[a.place][1]
+    print(f"位置 {a.place}：x = {a.x} m，前倾 {a.tilt}°，高度 {a.hover} m")
     set_tilt(a.tilt)
     f = load_fit()
     off, table = f["offset"], f["table_z"]

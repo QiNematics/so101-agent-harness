@@ -1,4 +1,4 @@
-"""两次真机记录对比：误差、静止时间、跳动、摆动，并画图。"""
+"""几次真机记录对比：误差、静止时间、跳动、摆动，并画图。"""
 
 import numpy as np
 from pathlib import Path
@@ -13,7 +13,8 @@ ims = []
 T = {
     "run1_p16.npz": "1: P=16",
     "run2_p32.npz": "2: P=32",
-    "run3_p32_newcal.npz": "3: P=32, new calibration",
+    "run3_p32_newcal.npz": "3: P=32, new cal",
+    "run4_p32_newcal_near.npz": "4: P=32, new cal, near place",
 }
 for f in T:
     L = np.load(record(f))
@@ -66,13 +67,13 @@ for f in T:
                 for c in range(5)
             ],
         )
-    im = Image.new("RGB", (700, 760), "white")
+    im = Image.new("RGB", (700, 820), "white")
     D = ImageDraw.Draw(im)
-    m = lambda A: [(350 - a[1] * 7000, 720 - (a[0] - 0.21) * 7000) for a in A]
+    m = lambda A: [(350 - a[1] * 7000, 780 - (a[0] - P[:, 0].min() + 0.01) * 7000) for a in A]
     D.line(m(P), fill=(170, 170, 170), width=5)
     D.line(m(X), fill=(210, 30, 30), width=2)
-    D.text((20, 20), T[f], fill="black", font_size=32)
+    D.text((20, 14), T[f], fill="black", font_size=32)
     ims.append(im)
-o = Image.new("RGB", (700 * len(ims), 760))
+o = Image.new("RGB", (700 * len(ims), 820))
 [o.paste(i, (700 * n, 0)) for n, i in enumerate(ims)]
 o.save(LOGS / "compare_runs.png")
