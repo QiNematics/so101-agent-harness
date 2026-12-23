@@ -149,7 +149,7 @@ We left out index 0–49 for SmolVLA. That keeps 27 pink, 34 blue and 34 green e
 
 50 episodes, 50000 steps, batch size 8, 81 minutes. The training loss at 10000, 20000, 30000, 40000 and 50000 steps was 0.200, 0.125, 0.105, 0.089 and 0.079.
 
-**On the real arm, as told by Qi:** all four attempts with the ball in two places failed, and in about ten attempts the gripper touched the box two or three times. We read this as about 6 successes in 10. There is no recording or count of the attempts.
+**On the real arm, as told by Qi:** the policy put the ball into the box in some attempts, but all four attempts with the ball in two places failed. **The success rate was not measured:** Qi concentrated on the failing places and retried there, and did not note every success. The gripper sometimes touched the box; Qi's own estimate is about two or three times in ten.
 
 | Failed place | What we measured |
 |---|---|
@@ -214,7 +214,7 @@ With the recorded colour in the text it was right in 65%. Just before the motion
 ## Limits
 
 - One arm, one desk, one box, one day of recording.
-- The real-arm result is a description from memory, not a measured series.
+- The real-arm result is Qi's description, not a measured series, so there is no success rate for ACT.
 - Distances from the camera model are accurate to about 1–2 cm. Differences between episodes are more reliable.
 - The checks looked at sampled frames, not at every frame of every video.
 - The offline tests cannot replace a test on the real arm.
