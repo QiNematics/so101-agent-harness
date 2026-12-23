@@ -1,0 +1,7 @@
+# Drawing, simulation and tests. Calibration uses the LeRobot environment instead.
+feetech-servo-sdk==1.0.0
+mujoco==4.2.0
+numpy==2.5.5
+pillow==13.0.0
+pyserial==3.5
+pytest==9.2.0
