@@ -1,0 +1,50 @@
+tasks {50: array(['Put the blue ball into the box'], dtype=object), 51: array(['Put the blue ball into the box'], dtype=object), 52: array(['Put the blue ball into the box'], dtype=object), 53: array(['Put the blue ball into the box'], dtype=object), 54: array(['Put the blue ball into the box'], dtype=object), 55: array(['Put the blue ball into the box'], dtype=object), 56: array(['Put the blue ball into the box'], dtype=object), 57: array(['Put the blue ball into the box'], dtype=object), 58: array(['Put the blue ball into the box'], dtype=object), 59: array(['Put the blue ball into the box'], dtype=object)}
+ep50 44.8s grasp 18.2 rel 29.7 idle 0.1/1.9 | open [11.4, 29.7] close [18.2, 31.0] | GPB P(194,260) B(258,351) G(104,371) moved P(-0,-0) G(-0,-1) | box start(26,17) end(8,38) s0.73 jumps [][] | lift dev max 11.1 n>15 0 | wroll -87 [-95,-84] | repeat 0.04/0.07 frozen 1/1 | sharpW 33 bright W/F 69/63
+ep51 44.9s grasp 20.0 rel 30.3 idle 2.5/3.2 | open [11.1, 30.3] close [20.0, 32.5] | GBP P(319,260) B(183,410) G(134,277) moved P(0,1) G(-0,2) | box start(24,17) end(7,38) s0.72 jumps [][] | lift dev max 15.7 n>15 5 | wroll -86 [-87,-84] | repeat 0.04/0.04 frozen 1/1 | sharpW 31 bright W/F 69/66
+ep52 44.4s grasp 14.5 rel 26.9 idle 2.3/8.9 | open [5.1, 26.9] close [14.5, 28.7] | PGB P(204,379) B(287,182) G(228,289) moved P(0,1) G(0,0) | box start(25,17) end(25,18) s0.72 jumps [][] | lift dev max 13.9 n>15 0 | wroll -98 [-108,-83] | repeat 0.02/0.07 frozen 1/1 | sharpW 42 bright W/F 66/58
+ep53 41.6s grasp 15.6 rel 24.2 idle 2.3/5.3 | open [5.7, 24.2] close [15.6, 26.2] | PBG P(88,345) B(228,163) G(283,267) moved P(0,0) G(0,0) | box start(26,18) end(26,18) s0.72 jumps [][] | lift dev max 12.3 n>15 0 | wroll -95 [-97,-92] | repeat 0.04/0.06 frozen 1/1 | sharpW 40 bright W/F 67/57
+ep54 37.4s grasp 12.4 rel 22.7 idle 1.8/4.9 | open [6.8, 22.7] close [12.4, 23.8] | BGP P(272,209) B(173,248) G(270,333) moved P(-0,1) G(1,1) | box start(30,38) end(31,38) s0.72 jumps [][] | lift dev max 13.4 n>15 0 | wroll -93 [-98,-90] | repeat 0.04/0.05 frozen 1/1 | sharpW 34 bright W/F 64/61
+ep55 38.0s grasp 14.2 rel 26.6 idle 2.0/3.0 | open [11.0, 26.6] close [14.2, 27.8] | BPG P(159,279) B(61,392) G(239,357) moved P(-0,-0) G(0,0) | box start(28,36) end(28,29) s0.72 jumps [][] | lift dev max 13.6 n>15 0 | wroll -94 [-101,-84] | repeat 0.05/0.07 frozen 1/1 | sharpW 38 bright W/F 75/62
+ep56 41.9s grasp 12.6 rel 24.3 idle 2.6/2.5 | open [8.3, 24.3] close [12.6, 26.2] | BGP P(133,230) B(79,176) G(90,334) moved P(-0,1) G(0,2) | box start(26,29) end(26,30) s0.72 jumps [][] | lift dev max 12.1 n>15 0 | wroll -91 [-98,-87] | repeat 0.03/0.17 frozen 1/1 | sharpW 35 bright W/F 72/56
+ep57 44.9s grasp 18.8 rel 30.2 idle 2.1/0.9 | open [13.1, 30.2] close [18.8, 31.9] | GBP P(282,255) B(196,438) G(146,244) moved P(-0,1) G(-0,1) | box start(26,30) end(28,29) s0.72 jumps [][] | lift dev max 15.3 n>15 2 | wroll -94 [-97,-90] | repeat 0.03/0.06 frozen 1/1 | sharpW 33 bright W/F 70/64
+ep58 31.6s grasp 12.2 rel 20.4 idle 2.7/2.0 | open [7.3, 20.4] close [12.2, 21.7] | GBP P(266,339) B(196,250) G(108,365) moved P(0,0) G(0,1) | box start(27,30) end(27,31) s0.72 jumps [][] | lift dev max 13.2 n>15 0 | wroll -91 [-95,-87] | repeat 0.03/0.03 frozen 1/1 | sharpW 34 bright W/F 65/61
+ep59 40.7s grasp 15.6 rel 24.7 idle 2.4/4.8 | open [11.2, 24.7] close [15.6, 26.3] | GPB P(210,239) B(260,371) G(70,301) moved P(-0,0) G(-0,0) | box start(30,30) end(30,30) s0.72 jumps [][] | lift dev max 13.8 n>15 0 | wroll -88 [-91,-87] | repeat 0.04/0.08 frozen 1/1 | sharpW 31 bright W/F 66/63
+START
+[[ -8.8  42.1 -22.5  73.2 -89.4   2.8]
+ [  1.3  33.4  -5.8  80.  -84.9   1.5]
+ [ -1.5  23.6   9.1  66.8 -85.7   1.5]
+ [  1.   23.5   9.9  66.9 -92.4   1. ]
+ [ -0.2  28.    2.7  77.2 -92.3   1.5]
+ [ -1.8  25.6   6.1  68.7 -94.1   1.5]
+ [ -1.3  18.7  17.1  56.6 -87.1   1.5]
+ [ -0.3  30.9  -1.7  69.2 -92.4   1.5]
+ [ -0.7  25.5   6.5  63.7 -90.3   1.5]
+ [ -1.   31.6  -3.2  66.2 -86.9   1.5]]
+START pink 1-21 min [ -4.9 -11.2  12.7  37.3 -93.9   1.5] max [  0.5  21.3  58.1  69.8 -85.7   7.4] median [ -1.5   5.9  35.1  55.9 -90.1   2. ]
+START pink 22-50 min [ -3.4  19.3  -6.   61.  -93.7   1.4] max [  0.7  33.   15.3  79.5 -83.7   3.1] median [ -1.5  27.1   3.2  71.7 -89.5   1.5]
+START blue min [ -8.8  18.7 -22.5  56.6 -94.1   1. ] max [  1.3  42.1  17.1  80.  -84.9   2.8] median [ -0.9  26.8   4.4  67.8 -89.8   1.5]
+END
+[[  1.2  33.4  -5.8  80.  -85.    1.5]
+ [ -1.5  23.6   9.1  66.8 -85.7   1.5]
+ [  1.2  22.1  11.1  67.7 -92.9   1.5]
+ [ -0.2  27.9   2.8  77.2 -92.3   1.5]
+ [ -1.8  25.5   6.1  68.7 -94.1   1.5]
+ [ -1.3  18.7  17.1  56.6 -87.1   1.5]
+ [ -0.3  30.9  -1.7  69.2 -92.4   1.5]
+ [ -0.8  25.4   6.5  63.8 -90.3   1.5]
+ [ -1.   31.5  -3.2  66.2 -86.9   1.5]
+ [ -2.2  11.5  26.7  56.7 -87.8   1.5]]
+END pink 1-21 min [ -3.7 -11.2   0.   37.3 -93.3   1.5] max [  0.5  29.2  58.1  75.6 -85.7   7.4] median [ -1.5   9.1  29.9  56.8 -90.1   1.5]
+END pink 22-50 min [ -3.5   0.7  -7.3  61.  -93.7   1.5] max [  0.7  34.5  15.3  84.5 -83.7   3.1] median [ -1.5  27.2   3.2  71.7 -89.5   1.5]
+END blue min [ -2.2  11.5  -5.8  56.6 -94.1   1.5] max [  1.2  33.4  26.7  80.  -85.    1.5] median [ -0.9  25.5   6.3  67.3 -89.1   1.5]
+../check_pink_batch3/ front brightness per episode [60.8, 57.4, 59.0, 58.2, 60.6, 56.9, 61.0, 58.5, 60.8, 58.4, 58.7, 57.1, 60.3, 59.5] sharp [55.0, 53.0, 56.0, 52.0, 57.0, 51.0, 58.0, 52.0, 62.0, 57.0, 60.0, 54.0, 60.0, 56.0]
+../check_pink_batch3/ wrist brightness per episode [65.9, 70.2, 65.7, 67.6, 66.1, 65.3, 63.2, 66.3, 69.2, 67.2, 68.9, 63.9, 62.7, 70.8] sharp [33.0, 38.0, 33.0, 33.0, 34.0, 32.0, 31.0, 33.0, 37.0, 32.0, 32.0, 32.0, 30.0, 35.0]
+./ front brightness per episode [63.1, 66.0, 58.0, 57.1, 61.5, 62.1, 56.2, 64.1, 61.1, 63.1] sharp [60.0, 62.0, 59.0, 58.0, 62.0, 61.0, 50.0, 63.0, 62.0, 64.0]
+./ wrist brightness per episode [68.5, 68.6, 66.3, 67.2, 64.4, 75.4, 72.4, 70.2, 65.3, 66.1] sharp [33.0, 31.0, 42.0, 40.0, 34.0, 38.0, 35.0, 33.0, 34.0, 31.0]
+pink ep 37-50 BGR of mat patch, box patch, arm [53.9 39.9 39.8] [112.7 109.4 119.3] [223.7 218.  215.1]
+blue BGR of mat patch, box patch, arm [53.9 40.3 39.2] [149.8 165.1 167.9] [224.6 218.8 214.1]
+floor glare (camera) shift vs ep 50 (dx,dy,score) [(17, 2, 0.72), (0, 1, 0.97), (2, 1, 0.97), (0, 1, 0.97), (0, 1, 0.97), (2, 0, 0.96), (1, 0, 0.97), (1, 1, 0.97), (1, 1, 0.97), (1, 0, 0.97)]
+wall left low (camera) shift vs ep 50 (dx,dy,score) [(0, 0, 0.98), (0, -1, 0.98), (0, -1, 0.98), (0, -1, 0.98), (0, -1, 0.98), (0, -1, 0.98), (7, -23, 0.98), (6, -22, 0.98), (0, -1, 0.98), (6, -22, 0.98)]
+mat top-right shift vs ep 50 (dx,dy,score) [(9, 25, 0.91), (8, 25, 0.92), (8, 25, 0.92), (10, 26, 0.92), (10, 35, 0.69), (8, 35, 0.75), (9, 33, 0.9), (9, 33, 0.9), (11, 34, 0.9), (13, 34, 0.9)]
+mat bottom shift vs ep 50 (dx,dy,score) [(0, 5, 0.98), (0, 5, 0.9), (0, 5, 0.98), (1, 5, 0.98), (1, 5, 0.98), (2, 5, 0.98), (1, 5, 0.98), (35, -35, 0.45), (0, 5, 0.98), (1, 5, 0.98)]
+box shift vs ep 50 (dx,dy,score) [(5, 35, 0.88), (3, 35, 0.89), (4, 35, 0.86), (5, 35, 0.85), (18, 35, 0.58), (16, 35, 0.59), (8, 35, 0.67), (8, 35, 0.67), (9, 35, 0.65), (11, 35, 0.65)]

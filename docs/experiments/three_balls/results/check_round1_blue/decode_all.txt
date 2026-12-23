@@ -1,0 +1,13 @@
+data rows {'file-002': 18214, 'file-005': 12305, 'file-000': 1307, 'file-001': 6731, 'file-004': 16387, 'file-003': 19213}
+observation.images.front/chunk-000/file-000.mp4 1307 OK
+observation.images.front/chunk-000/file-001.mp4 6731 OK
+observation.images.front/chunk-000/file-002.mp4 18214 OK
+observation.images.front/chunk-000/file-003.mp4 19213 OK
+observation.images.front/chunk-000/file-004.mp4 16387 OK
+observation.images.front/chunk-000/file-005.mp4 12305 OK
+observation.images.wrist/chunk-000/file-000.mp4 1307 OK
+observation.images.wrist/chunk-000/file-001.mp4 6731 OK
+observation.images.wrist/chunk-000/file-002.mp4 18214 OK
+observation.images.wrist/chunk-000/file-003.mp4 19213 OK
+observation.images.wrist/chunk-000/file-004.mp4 16387 OK
+observation.images.wrist/chunk-000/file-005.mp4 12305 OK
