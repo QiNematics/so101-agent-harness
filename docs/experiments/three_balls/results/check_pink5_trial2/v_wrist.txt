@@ -1,0 +1,9 @@
+wrist file-000.mp4 frames 1307
+wrist file-001.mp4 frames 6731
+wrist decoded 8038 table 8038 pts increasing True max pts step ms 33.3
+ ep0 near-identical frames 170 longest runs(start s,len) [(0.03, 1), (0.1, 1), (0.17, 1), (0.23, 1)] | sharp med 322 p5 127 min 82 | bright med 56.0 range 44.8-97.4 max step 3.5
+ ep1 near-identical frames 133 longest runs(start s,len) [(0.03, 1), (0.37, 1), (0.43, 1), (0.5, 1)] | sharp med 268 p5 168 min 85 | bright med 60.0 range 39.3-104.1 max step 3.4
+ ep2 near-identical frames 97 longest runs(start s,len) [(0.03, 1), (0.1, 1), (0.17, 1), (0.23, 1)] | sharp med 246 p5 166 min 109 | bright med 64.1 range 47.5-103.5 max step 2.8
+ ep3 near-identical frames 106 longest runs(start s,len) [(0.03, 1), (0.1, 1), (0.17, 1), (0.23, 1)] | sharp med 284 p5 156 min 79 | bright med 59.5 range 48.1-95.6 max step 7.2
+ ep4 near-identical frames 133 longest runs(start s,len) [(0.03, 1), (0.1, 1), (0.17, 1), (0.23, 1)] | sharp med 281 p5 124 min 84 | bright med 65.2 range 44.4-113.4 max step 4.1
+ ep5 near-identical frames 237 longest runs(start s,len) [(0.03, 1), (0.1, 1), (0.17, 1), (0.23, 1)] | sharp med 386 p5 176 min 107 | bright med 54.3 range 45.6-99.3 max step 3.6

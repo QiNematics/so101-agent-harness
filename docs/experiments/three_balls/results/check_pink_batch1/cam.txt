@@ -1,0 +1,42 @@
+front ep 0 centre shift [0. 0.] rot 0.00 scale 1.0000 inliers 485/485
+front ep 1 centre shift [ 0.3 -0.5] rot 0.05 scale 1.0001 inliers 9/20
+front ep 2 centre shift [-0.  -0.1] rot 0.10 scale 0.9998 inliers 9/20
+front ep 3 centre shift [-0.7 -1.9] rot -0.21 scale 1.0042 inliers 13/28
+front ep 4 centre shift [-1.8 -0.2] rot -0.14 scale 0.9978 inliers 9/29
+front ep 5 centre shift [ 0. -1.] rot 0.11 scale 1.0016 inliers 9/19
+front ep 6 centre shift [-1.1  0.9] rot 0.07 scale 1.0010 inliers 3/12
+front ep 7 centre shift [-21.4  -2.1] rot 5.21 scale 0.9916 inliers 3/15
+front ep 8 centre shift [-35.   33.6] rot 0.54 scale 0.8674 inliers 4/13
+front ep 9 centre shift [-26.9 -19.5] rot 0.69 scale 1.1380 inliers 3/16
+front ep 10 centre shift [4.5 9.6] rot -1.97 scale 1.0075 inliers 3/12
+front ep 11 centre shift [-19.3  21.6] rot 4.58 scale 1.0863 inliers 3/17
+front ep 12 centre shift [-14.   30.8] rot 6.82 scale 0.9610 inliers 2/11
+front ep 13 centre shift [3.3 3. ] rot -0.64 scale 1.0047 inliers 3/12
+front ep 14 centre shift [-16.8  23.6] rot 5.44 scale 1.0883 inliers 4/13
+front ep 15 centre shift [-4.6 -0.5] rot 0.44 scale 0.9803 inliers 3/12
+front ep 16 centre shift [-3.  1.] rot 0.30 scale 0.9851 inliers 3/9
+front ep 17 centre shift [-2.8 -5.2] rot 1.67 scale 1.0080 inliers 3/9
+front ep 18 centre shift [  16.2 -233.7] rot 89.90 scale 0.4068 inliers 2/9
+front ep 19 centre shift [-33.5 105.2] rot -36.07 scale 0.9189 inliers 3/11
+front ep 20 centre shift [ -99.3 -447.9] rot 16.01 scale 2.4576 inliers 2/14
+wrist ep 0 laplacian var [1205, 109, 603]
+wrist ep 1 laplacian var [720, 187, 257]
+wrist ep 2 laplacian var [777, 219, 162]
+wrist ep 3 laplacian var [950, 232, 678]
+wrist ep 4 laplacian var [1310, 139, 466]
+wrist ep 5 laplacian var [1003, 403, 443]
+wrist ep 6 laplacian var [650, 303, 192]
+wrist ep 7 laplacian var [1142, 266, 299]
+wrist ep 8 laplacian var [1431, 213, 287]
+wrist ep 9 laplacian var [1188, 209, 218]
+wrist ep 10 laplacian var [760, 471, 622]
+wrist ep 11 laplacian var [1759, 318, 719]
+wrist ep 12 laplacian var [1339, 335, 361]
+wrist ep 13 laplacian var [1249, 132, 159]
+wrist ep 14 laplacian var [1735, 431, 1549]
+wrist ep 15 laplacian var [1871, 142, 745]
+wrist ep 16 laplacian var [1125, 748, 659]
+wrist ep 17 laplacian var [838, 482, 132]
+wrist ep 18 laplacian var [1118, 207, 971]
+wrist ep 19 laplacian var [917, 107, 436]
+wrist ep 20 laplacian var [1479, 228, 192]
