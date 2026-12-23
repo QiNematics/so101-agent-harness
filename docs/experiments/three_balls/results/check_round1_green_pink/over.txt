@@ -1,0 +1,64 @@
+no. task  reach  angle wall | nearest other | FK-camera | mat off (cm away from arm, cm right, deg) | box off | still leaves relH exitH | bright
+51 B 36.6 20 6.5 | 6.4 | 0.8 | -0.2,+0.1,-1° | -0.5,-0.2,-1° | [  2.8   3.6  -3.6 129.9] | 70 cam False
+52 B 39.4 15 10.1 | 7.9 | 0.2 | -0.3,+0.1,-1° | -0.5,-0.3,-1° | [  2.6   3.4 -31.9  87.4] | 60 cam False
+53 B 26.5 26 4.9 | 7.6 | 1.0 | -0.2,+0.1,-1° | -0.5,-0.3,-1° | [  2.7   2.9 -10.7  61. ] | 61 cam False
+54 B 24.8 19 8.5 | 7.6 | 0.5 | -0.2,+0.1,-1° | -0.5,-0.2,-1° | [ 4.   4.2 -1.5 29.6] | 60 cam False
+55 B 30.4 12 11.5 | 6.0 | 0.3 | -0.2,+0.1,-1° | +0.2,+0.1,-2° | [  1.8   1.9 -23.8  79.3] | 59 cam False
+56 B 38.9 6 16.1 | 7.5 | 0.4 | -0.1,+0.1,-0° | +0.3,-0.1,-1° | [  2.    2.3 -25.8  65.5] | 60 cam False
+57 B 26.6 -0 16.9 | 5.0 | 0.8 | -0.1,+0.1,-0° | +0.0,-0.2,-0° | [ 1.7  3.1 -4.  79.8] | 61 cam False
+58 B 40.8 16 9.4 | 10.8 | 0.1 | -0.1,+0.0,-0° | +0.0,-0.2,-0° | [  3.    4.9 -15.1  46.8] | 60 cam False
+59 B 30.5 15 9.9 | 6.5 | 0.5 | -0.0,+0.0,-0° | +0.0,-0.1,+0° | [  3.    3.1 -11.7  69.4] | 61 cam False
+60 B 37.7 20 6.5 | 8.2 | 0.5 | -0.0,-0.0,-0° | -0.0,-0.0,-0° | [  2.2   2.4 -20.   23.2] | 62 cam False
+61 G 34.1 4 17.2 | 6.6 | 1.1 | +0.0,+0.2,-1° | +0.1,+0.8,-1° | [ 2.3  2.4 -4.2 84.6] | 60 cam False
+62 G 28.1 15 10.6 | 6.4 | 0.1 | +0.1,+0.2,-1° | +0.2,+0.8,+0° | [ 3.8  5.1  6.3 70.4] | 60 cam False
+63 G 38.9 7 16.2 | 9.2 | 0.8 | +0.1,+0.1,-1° | +0.2,+0.7,+0° | [  2.8   3.9 -13.9  79.8] | 61 cam False
+64 G 34.3 13 11.6 | 5.4 | 0.9 | +0.1,+0.2,-1° | +0.2,+0.7,+0° | [  3.2   3.7 -13.1  66. ] | 60 cam False
+65 G 25.0 24 6.5 | 10.0 | 0.4 | +0.3,+0.0,+0° | +0.3,+0.8,+1° | [ 3.7  4.6  6.4 75. ] | 61 cam False
+66 G 40.2 22 6.2 | 9.5 | 0.6 | +0.3,+0.0,+0° | +0.3,+0.8,+1° | [  2.8   3.6 -12.9  46.4] | 62 cam False
+67 G 29.7 7 14.7 | 6.0 | 0.0 | +0.3,+0.0,+0° | +0.3,+0.8,+1° | [  2.8   3.8 -13.  141.2] | 62 cam False
+68 G 29.5 -1 18.7 | 9.5 | 0.5 | +0.3,+0.0,+0° | +0.3,+0.8,+1° | [  3.3   3.5 -10.6  59. ] | 62 cam False
+69 G 26.6 29 4.6 | 7.1 | 0.6 | +0.4,-0.1,+1° | +0.3,+0.8,+2° | [ 3.4  4.2  2.8 83.5] | 60 cam False
+70 G 33.3 7 15.0 | 5.9 | 0.3 | +0.4,-0.1,+1° | +0.3,+0.8,+2° | [ 4.   4.1 -6.5 80.4] | 61 cam False
+71 P 27.3 27 5.2 | 9.4 | 0.6 | -0.1,+0.1,-1° | +0.5,+0.6,-3° | [ 3.   3.8 -4.9 54.1] | 60 cam False
+72 P 38.7 10 13.5 | 5.8 | 0.1 | -0.1,+0.1,-1° | +0.6,+0.6,-3° | [ 3.7  4.2 -5.5 79.1] | 61 cam False
+73 P 30.2 17 9.6 | 7.1 | 0.3 | -0.0,+0.0,-1° | +0.5,+0.7,-3° | [  4.4   4.6 -18.1  79.8] | 62 cam False
+pink 1-50   n 50 reach min/med/max 22.1 31.0 38.5 | <25:2 25-29:17 29-33:13 33-36:15 36-40:3 >40:0 | wall<5: 2 [38:4.1, 45:4.6] | angle med 15 <8:15 8-16:13 >=16:22
+            rank among the 3 balls: by reach near/mid/far [20 18 12]  by side other/mid/box side [18 18 14]
+            mat off median [-1.4 -0.1 -0.8] range [-2.8 -0.5 -2.5] [-0.6  0.2  1.2] | box median [-2.3 -0.6  1.7] range [-4.2 -1.  -5. ] [-2.   0.1 10. ] | bright first frame 52.0 62.0 mat BGR [51. 38. 38.] floor [31. 25. 27.]
+            still/leaves/relH/exitH median [  2.6   3.6 -19.4  60.8] start pose median [ -1.5  23.   10.1  66.5 -89.6   1.5]
+blue        n 10 reach min/med/max 24.8 33.6 40.8 | <25:1 25-29:2 29-33:2 33-36:0 36-40:4 >40:1 | wall<5: 1 [53:4.9] | angle med 15 <8:2 8-16:4 >=16:4
+            rank among the 3 balls: by reach near/mid/far [4 2 4]  by side other/mid/box side [3 4 3]
+            mat off median [-0.2  0.1 -0.6] range [-0.3 -0.  -1. ] [-0.   0.1 -0. ] | box median [-0.  -0.2 -0.5] range [-0.5 -0.3 -2. ] [0.3 0.1 0.2] | bright first frame 59.0 70.0 mat BGR [54. 40. 39.] floor [26. 23. 24.]
+            still/leaves/relH/exitH median [  2.6   3.1 -13.4  67.4] start pose median [ -0.9  26.8   4.4  67.8 -89.8   1.5]
+green       n 10 reach min/med/max 25.0 31.5 40.2 | <25:0 25-29:3 29-33:2 33-36:3 36-40:1 >40:1 | wall<5: 1 [69:4.6] | angle med 10 <8:5 8-16:2 >=16:3
+            rank among the 3 balls: by reach near/mid/far [5 3 2]  by side other/mid/box side [4 3 3]
+            mat off median [0.2 0.  0.1] range [ 0.  -0.1 -0.9] [0.4 0.2 0.6] | box median [0.3 0.8 1.1] range [ 0.1  0.7 -0.9] [0.3 0.8 2. ] | bright first frame 60.0 62.0 mat BGR [54. 40. 41.] floor [26. 23. 25.]
+            still/leaves/relH/exitH median [ 3.2  3.8 -8.5 77.4] start pose median [ -0.2  24.8   7.6  62.8 -88.6   1.5]
+pink 71-73  n 3 reach min/med/max 27.3 30.2 38.7 | <25:0 25-29:1 29-33:1 33-36:0 36-40:1 >40:0 | wall<5: 0 [] | angle med 17 <8:0 8-16:1 >=16:2
+            rank among the 3 balls: by reach near/mid/far [2 0 1]  by side other/mid/box side [0 2 1]
+            mat off median [-0.1  0.1 -1.1] range [-0.1  0.  -1.2] [-0.   0.1 -0.9] | box median [ 0.5  0.6 -3.2] range [ 0.5  0.6 -3.3] [ 0.6  0.7 -2.6] | bright first frame 60.0 62.0 mat BGR [54. 40. 40.] floor [26. 22. 24.]
+            still/leaves/relH/exitH median [ 3.7  4.2 -5.5 79.1] start pose median [  1.5  22.2  11.8  60.  -86.7   1.5]
+pink all    n 53 reach min/med/max 22.1 30.8 38.7 | <25:2 25-29:18 29-33:14 33-36:15 36-40:4 >40:0 | wall<5: 2 [38:4.1, 45:4.6] | angle med 15 <8:15 8-16:14 >=16:24
+            rank among the 3 balls: by reach near/mid/far [22 18 13]  by side other/mid/box side [18 20 15]
+            mat off median [-1.3 -0.1 -0.9] range [-2.8 -0.5 -2.5] [-0.   0.2  1.2] | box median [-2.2 -0.6  1.5] range [-4.2 -1.  -5. ] [ 0.6  0.7 10. ] | bright first frame 52.0 62.0 mat BGR [51. 38. 38.] floor [31. 25. 27.]
+            still/leaves/relH/exitH median [  2.7   3.6 -19.   61.2] start pose median [ -1.4  22.4  10.9  66.3 -89.5   1.5]
+round 1     n 23 reach min/med/max 24.8 30.5 40.8 | <25:1 25-29:6 29-33:5 33-36:3 36-40:6 >40:2 | wall<5: 2 [53:4.9, 69:4.6] | angle med 15 <8:7 8-16:7 >=16:9
+            rank among the 3 balls: by reach near/mid/far [11  5  7]  by side other/mid/box side [7 9 7]
+            mat off median [-0.   0.1 -0.6] range [-0.3 -0.1 -1.2] [0.4 0.2 0.6] | box median [ 0.2  0.6 -0.1] range [-0.5 -0.3 -3.3] [0.6 0.8 2. ] | bright first frame 59.0 70.0 mat BGR [54. 40. 40.] floor [26. 23. 24.]
+            still/leaves/relH/exitH median [  3.    3.7 -10.7  75. ] start pose median [ -0.5  25.6   6.5  66.2 -88.8   1.5]
+box/mat not measured in [1 2 4 5] []
+all 73          box place                                  balanced accuracy 0.96 (chance 0.33, shuffled 95% 0.47)
+all 73          mat place                                  balanced accuracy 0.73 (chance 0.33, shuffled 95% 0.46)
+all 73          brightness+floor colour                    balanced accuracy 0.38 (chance 0.33, shuffled 95% 0.48)
+all 73          start pose                                 balanced accuracy 0.45 (chance 0.33, shuffled 95% 0.48)
+all 73          set of 3 positions regardless of colour    balanced accuracy 0.35 (chance 0.33, shuffled 95% 0.47)
+round 1 (51-73) box place                                  balanced accuracy 0.97 (chance 0.33, shuffled 95% 0.56)
+round 1 (51-73) mat place                                  balanced accuracy 0.54 (chance 0.33, shuffled 95% 0.52)
+round 1 (51-73) brightness+floor colour                    balanced accuracy 0.26 (chance 0.33, shuffled 95% 0.56)
+round 1 (51-73) start pose                                 balanced accuracy 0.34 (chance 0.33, shuffled 95% 0.54)
+round 1 (51-73) set of 3 positions regardless of colour    balanced accuracy 0.13 (chance 0.33, shuffled 95% 0.52)
+blue target is farthest 40% nearest 40% boxmost 30%
+green target is farthest 20% nearest 50% boxmost 30%
+pink 71-73 target is farthest 33% nearest 67% boxmost 33%
+round 1 target is farthest 30% nearest 48% boxmost 30%
+all target is farthest 26% nearest 42% boxmost 29%
