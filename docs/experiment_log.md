@@ -15,6 +15,7 @@ results and subsequent engineering decisions.
 | EXP-006 | Dataset recording validation | Planned |
 | EXP-007 | ACT baseline training | Planned |
 | EXP-008 | Real-world policy evaluation | Planned |
+| EXP-010 | [Three balls into the box: ACT and SmolVLA](three_ball_imitation.md) | In progress |
 
 ---
 

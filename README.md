@@ -244,6 +244,7 @@ Before operating the robot:
 | [Hardware Setup](docs/hardware_setup.md) | Robot configuration and calibration |
 | [Environment Setup](docs/environment_setup.md) | Software and GPU configuration |
 | [Troubleshooting](docs/troubleshooting.md) | Engineering investigations |
+| [Three-Ball Imitation](docs/three_ball_imitation.md) ([中文](docs/three_ball_imitation.zh-CN.md)) | Recording, ACT and SmolVLA training, results and limits |
 | [Experiment Log](docs/experiment_log.md) | Experimental history and planned evaluations |
 
 ## Current Milestone
