@@ -114,8 +114,22 @@ def plan(kin, geo, q0, grip, house, ctrl, table_z):
     return q_up, q_above, refs
 
 
-def run(arm, kin, q0, q_up, q_above, refs, house, ctrl, p_new=None, log=None, view=None, corr=0.0):
-    """corr：关节比例修正，0 = 原来的控制器。修正只看当前误差，不累积。"""
+def run(
+    arm,
+    kin,
+    q0,
+    q_up,
+    q_above,
+    refs,
+    house,
+    ctrl,
+    p_new=None,
+    log=None,
+    view=None,
+    corr=0.0,
+    middle=None,
+):
+    """corr：关节比例修正，0 = 原来的控制器。修正只看当前误差，不累积。middle：不画房子，在起点上方改做这件事。"""
     read = ReadingFilter(ctrl)
     log = [] if log is None else log
     shake = ShakeDetector()
@@ -180,7 +194,12 @@ def run(arm, kin, q0, q_up, q_above, refs, house, ctrl, p_new=None, log=None, vi
     off = follow(q_up, q_above, off, "move")
     c = CartesianController(kin, ctrl, q_above + off)
     q, last = read.last, q_above + off
-    for ref, (p, v, drawing) in zip(refs, cartesian_path(house, ctrl.dt)):
+    if middle:
+        middle(last, log, shake)
+        refs, path = [q_above], []
+    else:
+        path = cartesian_path(house, ctrl.dt)
+    for ref, (p, v, drawing) in zip(refs, path):
         cmd = c.step(q, p, v, R_DES)
         if corr:
             cmd = cmd + np.clip(corr * (ref - q), -MAX_CORR, MAX_CORR)
@@ -226,7 +245,9 @@ def report(log, kin, tag):
     )
 
 
-def execute(arm, kin, q0, q_up, q_above, refs, house, ctrl, p_new, p_old, view=None, corr=0.0):
+def execute(
+    arm, kin, q0, q_up, q_above, refs, house, ctrl, p_new, p_old, view=None, corr=0.0, middle=None
+):
     """开扭矩并执行。无论正常结束、发抖还是出错，都会停住、保持扭矩、把 P 改回去。
 
     返回 (日志, 丢弃读数, 异常)。
@@ -234,7 +255,7 @@ def execute(arm, kin, q0, q_up, q_above, refs, house, ctrl, p_new, p_old, view=N
     log, rej, err = [], 0, None
     try:
         arm.enable()
-        _, rej = run(arm, kin, q0, q_up, q_above, refs, house, ctrl, p_new, log, view, corr)
+        _, rej = run(arm, kin, q0, q_up, q_above, refs, house, ctrl, p_new, log, view, corr, middle)
     except BaseException as e:
         err = e
     steps = ([arm.hold] if err and arm.last_target is not None else []) + (
@@ -287,7 +308,7 @@ def main():
         "--corr",
         type=float,
         default=0.0,
-        help="关节比例修正，0 到 0.75；0 = 原来的控制器，仿真建议 0.5（还没在真机上试过）",
+        help="关节比例修正，0 到 0.75；0 = 原来的控制器，仿真建议 0.75（还没在真机上试过）",
     )
     ap.add_argument("--x", type=float, help="房子底边 x [m]，不填就用 --place 的值")
     ap.add_argument("--tilt", type=float, help="夹爪前倾角 [度]，不填就用 --place 的值")

@@ -1,6 +1,7 @@
 """另一套独立的舵机模型：MuJoCo 完整动力学 + Stribeck 静摩擦，接口和 Servo 一样（刻度）。用来复查。"""
 
 import numpy as np, mujoco
+from servo import LAT, CAP
 from arm import RAD
 from so101_house.kinematics import ARM_JOINTS, build_spec
 
@@ -28,9 +29,20 @@ class Dyn:
         mujoco.mj_forward(m, s.d)
         s.g0 = s.d.qfrc_bias[s.a] / K / RAD
 
+    goal = None
+
     def step(s, cmd, _=None):
-        s.d.ctrl[s.u] = np.asarray(cmd) * RAD
-        for _ in range(s.n):
+        cmd = np.asarray(cmd, float)
+        dt = s.m.opt.timestep
+        n = round(LAT / dt)
+        if s.goal is None:
+            s.old, s.goal = [cmd] * 4, cmd.copy()
+        s.old = [cmd, *s.old[:3]]
+        for j in range(s.n):
+            s.goal = s.goal + np.clip(
+                s.old[max(0, -((j - n) // s.n))] - s.goal, -CAP * dt, CAP * dt
+            )
+            s.d.ctrl[s.u] = s.goal * RAD
             w = np.abs(s.d.qvel[s.a])
             still = w < 2e-3
             new = still & ~s.was

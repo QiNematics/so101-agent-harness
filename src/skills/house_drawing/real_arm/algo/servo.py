@@ -2,7 +2,12 @@
 F = g*(目标-位置) - 重力；卡住时 |F| > fs 才动；滑动时速度 = (F - fc*方向)/tau，力反向就停住。"""
 
 import numpy as np
+import os
 
+LAT, CAP = (
+    float(os.environ.get("LAT", 0)),
+    float(os.environ.get("CAP", 1e9)),
+)  # 实测：指令延迟 [s]；舵机内部目标的速度上限 [刻度/秒]
 SUB, H = 10, 0.002  # 每拍 10 个小步，2 ms
 
 
@@ -23,9 +28,16 @@ class Servo:
             th = np.maximum(th, s.fc)
         return th
 
+    old = goal = None
+
     def step(s, cmd, grav):
-        for _ in range(SUB):
-            F = s.g * (cmd - s.q) - grav
+        n = round(LAT / H)
+        if s.goal is None:
+            s.old, s.goal = [cmd] * 4, np.broadcast_to(np.asarray(cmd, float), s.q.shape)
+        s.old = [cmd, *s.old[:3]]
+        for j in range(SUB):
+            s.goal = s.goal + np.clip(s.old[max(0, -((j - n) // SUB))] - s.goal, -CAP * H, CAP * H)
+            F = s.g * (s.goal - s.q) - grav
             start = (s.d == 0) & (np.abs(F) > s.th)
             d = np.where(start, np.sign(F), s.d)
             net = F * d - s.fc

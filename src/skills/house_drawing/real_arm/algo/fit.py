@@ -8,7 +8,9 @@ import json, itertools
 import os, numpy as np, mujoco
 
 LAG = int(os.environ.get("LAG", 0))
-OUT = f"fit_lag{LAG}.json" if LAG else "fit.json"  # 指令延迟几拍
+OUT = (
+    "fit_measured.json" if os.environ.get("LAT") else f"fit_lag{LAG}.json" if LAG else "fit.json"
+)  # 指令延迟几拍
 from concurrent.futures import ProcessPoolExecutor
 from arm import RAD
 from so101_house.kinematics import build_spec, ARM_JOINTS

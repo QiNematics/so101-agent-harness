@@ -102,7 +102,9 @@ def simulate(job):
     P, V, Q, _ = reference(place, *o["path"])
     rng = np.random.default_rng(cond["seed"])
     R = rot(PLACES[place][1])
-    T = np.array([FIT[k][min(cond["set"], 9)] for k in range(5)])
+    T = np.array([FIT[k][min(cond["set"], 9)] for k in range(5)]) * np.array(
+        [[1], [1], [cond.get("elbow", 1.0)], [1], [1]]
+    ) ** np.array([1, 0, 0, 0, 0, 0])
     sc = np.exp(cond["scale"] * rng.standard_normal((2, 5)))
     kin = Kinematics(0.0)
     c = ControlConfig(max_joint_speed=0.25, kp_pos=o["fb"], kp_ori=o["fb"], max_pos_error=0.05)
@@ -135,6 +137,12 @@ def simulate(job):
         g0 = s.g0 * g
     vq = np.gradient(Q, DT, axis=0)
     n = len(P)
+    ti = np.minimum(np.arange(n) + o.get("ahead", 0) / DT, n - 1)
+    PA, VA, QA = (
+        [np.interp(ti, np.arange(n), A[:, j]) for j in range(A.shape[1])] for A in (P, V, Q)
+    )
+    PA, VA, QA = np.array(PA).T, np.array(VA).T, np.array(QA).T
+    qp = None
     L = round(o["lead"] / DT)
     fc = NOM[:, 0] * NOM[:, 1] * RAD / g * cond.get("know", 1.0)
     gn = lambda q: (d.qfrc_bias[a] * NOM[:, 3]) * RAD / g
@@ -148,8 +156,10 @@ def simulate(job):
         gt = G(s.q * RAD)
         gm = gn(None)
         grav0 = gm if grav0 is None else grav0
+        qx = qm if qp is None or not o.get("pred") else qm + (qm - qp) / DT * o["pred"]
+        qp = qm
         if o["ctl"] == "cart":
-            cmd = ctl.step(qm, P[i], V[i], R) + o["kp"] * (Q[i] - qm)
+            cmd = ctl.step(qx, PA[i], VA[i], R) + o["kp"] * (QA[i] - qx)
         else:
             e = Q[i] - qm
             e = np.sign(e) * np.maximum(np.abs(e) - o["db"] * RAD, 0)
