@@ -1,0 +1,6 @@
+98 box end-start cm [0.01 0.01 0.18] mat [ 0.03 -0.02  0.06]
+99 box end-start cm [0.01 0.03 0.24] mat [ 0.   -0.06  0.12]
+100 box end-start cm [-0.01  0.01  0.29] mat [ 0.01 -0.01 -0.03]
+101 box end-start cm [0.01 0.02 0.22] mat [-0.02  0.04 -0.34]
+102 box end-start cm [0.  0.  0.1] mat [-0.01 -0.01  0.02]
+103 box end-start cm [ 0.02 -0.01  0.3 ] mat [ 0.   -0.01  0.01]

@@ -1,0 +1,95 @@
+no. task  reach  angle wall | nearest other | FK-camera | mat off (cm away from arm, cm right, deg) | box off | still leaves relH exitH | bright
+74 B 36.2 18 8.3 | 6.1 | 0.3 | -0.0,+0.1,-0° | +0.1,+0.0,-0° | [  2.5   2.6 -22.3  21.3] | 62 cam False
+75 P 30.2 20 7.2 | 7.1 | 0.1 | +0.0,+0.0,+0° | +0.1,+0.1,+0° | [  2.6   3.9 -10.4  69.5] | 62 cam False
+76 G 36.1 6 15.6 | 6.8 | 0.2 | +0.0,+0.1,+0° | +0.1,+0.1,+0° | [ 3.5  3.9 -9.2 89.2] | 62 cam False
+77 P 39.6 6 16.1 | 8.5 | 0.9 | +0.0,+0.0,-0° | +0.1,+0.1,+0° | [ 2.4  2.5 -7.6 65.7] | 62 cam False
+78 G 30.7 9 13.2 | 9.0 | 0.2 | +0.0,+0.0,-0° | +0.1,+0.1,+0° | [ 2.9  3.9 -7.9 67.3] | 62 cam False
+79 B 38.0 19 7.6 | 8.6 | 0.3 | +0.1,+0.0,+0° | +0.1,+0.1,+1° | [  2.6   2.7 -10.7  83.8] | 62 cam False
+80 B 32.5 1 17.8 | 7.4 | 0.4 | +0.1,+0.0,+0° | +0.1,+0.1,+1° | [  2.6   2.7 -13.6  36.5] | 62 cam False
+81 G 38.9 17 8.6 | 9.1 | 0.5 | +0.1,-0.0,+0° | +0.1,+0.0,+1° | [ 4.   4.5 -6.5 66.6] | 62 cam False
+82 P 30.0 14 10.5 | 6.7 | 0.1 | +0.1,+0.0,+0° | +0.1,+0.1,+1° | [  2.9   3.  -17.8  47.5] | 63 cam False
+83 P 35.5 18 8.1 | 6.7 | 0.4 | +0.1,-0.0,+0° | +0.1,+0.0,+1° | [  2.1   3.7 -13.9  68.5] | 62 cam False
+84 B 40.5 11 12.6 | 7.2 | 0.1 | +0.1,-0.0,+0° | +0.0,-0.1,+0° | [  2.9   3.  -16.3  39.7] | 61 cam False
+85 G 26.7 23 6.2 | 8.8 | 0.5 | +0.1,-0.0,+0° | +0.0,-0.1,+0° | [  3.1   3.5 -15.7  44.3] | 61 cam False
+86 G 32.1 -0 18.1 | 7.7 | 0.6 | -0.2,+0.2,-1° | -0.0,-0.3,-2° | [ 2.5  3.1 -9.4 13.3] | 68 cam False
+87 P 27.7 15 10.0 | 7.2 | 0.4 | -0.3,+0.2,-1° | -0.0,-0.3,-2° | [  3.8   4.1 -14.1  20.6] | 62 cam False
+88 B 34.7 13 11.2 | 7.2 | 0.6 | -0.2,+0.2,-1° | -0.0,-0.3,-2° | [  2.7   5.7 -16.6  72.7] | 61 cam False
+89 G 26.6 26 5.0 | 12.3 | 0.7 | -0.2,+0.2,-2° | -0.0,-0.3,-2° | [  3.6   4.6 -17.4  86.3] | 61 cam False
+90 B 38.7 11 13.1 | 6.3 | 0.2 | -0.2,+0.2,-1° | +0.3,+0.4,-1° | [  3.7   4.9 -23.1  55.1] | 61 cam False
+91 P 33.2 6 15.6 | 6.7 | 0.2 | -0.2,+0.2,-1° | +0.3,+0.4,-1° | [  2.1   3.4 -15.3  89.3] | 63 cam False
+92 B 26.2 23 6.9 | 5.0 | 0.4 | -0.2,+0.2,-1° | +0.3,+0.5,-1° | [ 1.9  3.1 -3.  62.9] | 63 cam False
+93 G 35.5 6 16.0 | 10.2 | 0.4 | -0.2,+0.2,-1° | +0.3,+0.4,-1° | [  4.2   4.4 -16.   78.2] | 62 cam False
+94 P 31.1 22 6.7 | 4.9 | 0.6 | -0.2,+0.2,-1° | +0.3,+0.5,-1° | [  4.6   5.5 -14.7  45.9] | 62 cam False
+95 P 38.8 7 15.8 | 10.0 | 0.6 | -0.1,+0.2,-1° | +0.3,+0.3,-1° | [  2.7   2.9 -11.7  42.7] | 63 cam False
+96 B 25.7 28 4.8 | 8.0 | 0.4 | -0.1,+0.2,-1° | +0.3,+0.4,-1° | [ 3.8  4.  -9.  90.3] | 63 cam False
+97 G 32.2 19 8.2 | 6.6 | 0.2 | -0.1,+0.1,-1° | +0.3,+0.3,-1° | [  2.6   2.7 -21.3  36.9] | 62 cam False
+box/mat not measured [0 1 3 4] []
+SETS: order | ball shifts cm between consecutive episodes (P B G) | box shift | mat shift
+1 idx 73-75 BPG [0.1 1.  0.1] [1.2 0.1 0.1] box [0. 0.] [-0.  0.] mat [ 0. -0.] [0. 0.]
+2 idx 76-78 PGB [0.1 0.1 0.1] [0.1 0.1 0.8] box [-0. -0.] [0. 0.] mat [-0.  0.] [ 0. -0.]
+3 idx 79-81 BGP [0.1 3.1 0.1] [0.1 0.1 2.6] box [-0. -0.] [0. 0.] mat [ 0. -0.] [0. 0.]
+4 idx 82-84 PBG [0.5 0.  0. ] [0.1 3.4 0. ] box [-0.1 -0.1] [-0. -0.] mat [-0.  0.] [ 0. -0.]
+5 idx 85-87 GPB [0.1 0.1 0.7] [0.  0.  0.1] box [-0.   0.1] [ 0. -0.] mat [-0. -0.] [ 0. -0.]
+6 idx 88-90 GBP [0.  0.3 3.6] [0.1 4.2 0. ] box [0.3 0.7] [-0.  0.] mat [ 0. -0.] [0. 0.]
+7 idx 91-93 BGP [0.  1.8 0. ] [0.  0.  0.7] box [ 0. -0.] [-0.  0.] mat [-0. -0.] [0. 0.]
+8 idx 94-96 PBG [0.4 0.1 0.1] [0.  2.6 0.1] box [0. 0.] [-0. -0.] mat [ 0. -0.] [-0. -0.]
+round2 pink n 8 reach 27.7 32.2 39.6 | <25:0 25-29:1 29-33:3 33-36:2 36-40:2 >40:0 | wall<5 [] 5-7:1 | angle <8:3 8-16:2 >=16:3 | near/mid/far [3 3 2] away/mid/box side [3 3 2] order in set [3 2 3]
+    box med [ 0.1  0.1 -0.2] mat med [-0.1  0.1 -0.5] | still/leaves/relH/exitH med [  2.7   3.6 -14.   56.6] min exit 21.0
+round2 blue n 8 reach 25.7 35.5 40.5 | <25:0 25-29:2 29-33:1 33-36:1 36-40:3 >40:1 | wall<5 [(95, np.float64(4.8))] 5-7:1 | angle <8:1 8-16:3 >=16:4 | near/mid/far [2 2 4] away/mid/box side [2 2 4] order in set [3 3 2]
+    box med [ 0.1  0.1 -0.3] mat med [-0.1  0.1 -0.5] | still/leaves/relH/exitH med [  2.6   3.  -14.9  59. ] min exit 21.0
+round2 green n 8 reach 26.6 32.2 38.9 | <25:0 25-29:2 29-33:3 33-36:1 36-40:2 >40:0 | wall<5 [(88, np.float64(5.0))] 5-7:1 | angle <8:3 8-16:1 >=16:4 | near/mid/far [3 3 2] away/mid/box side [3 2 3] order in set [2 3 3]
+    box med [ 0.1  0.1 -0.2] mat med [-0.1  0.1 -0.5] | still/leaves/relH/exitH med [  3.3   3.9 -12.5  67. ] min exit 13.0
+round2      n 24 reach 25.7 32.8 40.5 | <25:0 25-29:5 29-33:7 33-36:4 36-40:7 >40:1 | wall<5 [(88, np.float64(5.0)), (95, np.float64(4.8))] 5-7:3 | angle <8:7 8-16:6 >=16:11 | near/mid/far [8 8 8] away/mid/box side [8 7 9] order in set [8 8 8]
+    box med [ 0.1  0.1 -0.3] mat med [-0.1  0.1 -0.5] | still/leaves/relH/exitH med [  2.8   3.6 -14.   64.3] min exit 13.0
+all pink    n 61 reach 22.1 31.1 39.6 | <25:2 25-29:19 29-33:17 33-36:17 36-40:6 >40:0 | wall<5 [(37, np.float64(4.1)), (44, np.float64(4.6))] 5-7:12 | angle <8:18 8-16:16 >=16:27 | near/mid/far [25 21 15] away/mid/box side [21 23 17] order in set [3 2 3]
+    box med [-2.2 -0.6  0.9] mat med [-1.2 -0.  -0.9] | still/leaves/relH/exitH med [  2.7   3.6 -18.1  61.2] min exit 14.0
+all blue    n 18 reach 24.8 35.5 40.8 | <25:1 25-29:4 29-33:3 33-36:1 36-40:7 >40:2 | wall<5 [(52, np.float64(4.9)), (95, np.float64(4.8))] 5-7:3 | angle <8:3 8-16:7 >=16:8 | near/mid/far [6 4 8] away/mid/box side [5 6 7] order in set [3 3 2]
+    box med [ 0.  -0.1 -0.5] mat med [-0.1  0.1 -0.6] | still/leaves/relH/exitH med [  2.6   3.1 -14.3  64.2] min exit 21.0
+all green   n 18 reach 25.0 32.2 40.2 | <25:0 25-29:5 29-33:5 33-36:4 36-40:3 >40:1 | wall<5 [(68, np.float64(4.6)), (88, np.float64(5.0))] 5-7:3 | angle <8:8 8-16:3 >=16:7 | near/mid/far [8 6 4] away/mid/box side [7 5 6] order in set [2 3 3]
+    box med [0.2 0.7 0.4] mat med [ 0.1  0.1 -0. ] | still/leaves/relH/exitH med [  3.2   3.9 -10.   72.7] min exit 13.0
+round 2   box                         centroid  0.38 shuffled mean 0.33 95% 0.38 
+round 2   box                         5nn       0.33 shuffled mean 0.33 95% 0.42 
+round 2   box+rot                     centroid  0.33 shuffled mean 0.33 95% 0.42 
+round 2   box+rot                     5nn       0.33 shuffled mean 0.34 95% 0.42 
+round 2   mat                         centroid  0.25 shuffled mean 0.33 95% 0.38 
+round 2   mat                         5nn       0.33 shuffled mean 0.33 95% 0.42 
+round 2   start pose                  centroid  0.42 shuffled mean 0.33 95% 0.54 
+round 2   start pose                  5nn       0.46 shuffled mean 0.33 95% 0.50 
+round 2   light                       centroid  0.33 shuffled mean 0.33 95% 0.46 
+round 2   light                       5nn       0.38 shuffled mean 0.33 95% 0.50 
+round 2   three places, colour-blind  centroid  0.29 shuffled mean 0.33 95% 0.42 
+round 2   three places, colour-blind  5nn       0.38 shuffled mean 0.34 95% 0.42 
+round 2   order in set                centroid  0.00 shuffled mean 0.34 95% 0.67 
+round 2   order in set                5nn       0.04 shuffled mean 0.33 95% 0.59 
+round 1+2 box                         centroid  0.46 shuffled mean 0.34 95% 0.45  <-- above
+round 1+2 box                         5nn       0.66 shuffled mean 0.38 95% 0.49  <-- above
+round 1+2 box+rot                     centroid  0.61 shuffled mean 0.34 95% 0.46  <-- above
+round 1+2 box+rot                     5nn       0.62 shuffled mean 0.38 95% 0.48  <-- above
+round 1+2 mat                         centroid  0.49 shuffled mean 0.33 95% 0.44  <-- above
+round 1+2 mat                         5nn       0.55 shuffled mean 0.38 95% 0.50  <-- above
+round 1+2 start pose                  centroid  0.29 shuffled mean 0.34 95% 0.47 
+round 1+2 start pose                  5nn       0.42 shuffled mean 0.35 95% 0.49 
+round 1+2 light                       centroid  0.50 shuffled mean 0.34 95% 0.46  <-- above
+round 1+2 light                       5nn       0.50 shuffled mean 0.36 95% 0.50 
+round 1+2 three places, colour-blind  centroid  0.15 shuffled mean 0.33 95% 0.44 
+round 1+2 three places, colour-blind  5nn       0.36 shuffled mean 0.37 95% 0.48 
+all       box                         centroid  0.75 shuffled mean 0.39 95% 0.47  <-- above
+all       box                         5nn       0.73 shuffled mean 0.40 95% 0.49  <-- above
+all       box+rot                     centroid  0.75 shuffled mean 0.39 95% 0.48  <-- above
+all       box+rot                     5nn       0.75 shuffled mean 0.40 95% 0.50  <-- above
+all       mat                         centroid  0.66 shuffled mean 0.39 95% 0.47  <-- above
+all       mat                         5nn       0.71 shuffled mean 0.41 95% 0.51  <-- above
+all       start pose                  centroid  0.33 shuffled mean 0.35 95% 0.46 
+all       start pose                  5nn       0.47 shuffled mean 0.38 95% 0.49 
+all       light                       centroid  0.52 shuffled mean 0.37 95% 0.46  <-- above
+all       light                       5nn       0.66 shuffled mean 0.39 95% 0.50  <-- above
+all       three places, colour-blind  centroid  0.42 shuffled mean 0.35 95% 0.45 
+all       three places, colour-blind  5nn       0.48 shuffled mean 0.36 95% 0.46  <-- above
+round2 pink target farthest 25% nearest 38% boxmost 25%
+round2 blue target farthest 50% nearest 25% boxmost 50%
+round2 green target farthest 25% nearest 38% boxmost 38%
+round2 target farthest 33% nearest 33% boxmost 38%
+all pink target farthest 25% nearest 41% boxmost 28%
+all blue target farthest 44% nearest 33% boxmost 39%
+all green target farthest 22% nearest 44% boxmost 33%
+all target farthest 28% nearest 40% boxmost 31%

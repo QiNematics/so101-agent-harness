@@ -1,0 +1,27 @@
+observation.images.front/chunk-000/file-000.mp4 1307
+observation.images.front/chunk-000/file-001.mp4 6731
+observation.images.front/chunk-000/file-002.mp4 18214
+observation.images.front/chunk-000/file-003.mp4 19213
+observation.images.front/chunk-000/file-004.mp4 16387
+observation.images.front/chunk-000/file-005.mp4 12305
+observation.images.front/chunk-000/file-006.mp4 12975
+observation.images.front/chunk-000/file-007.mp4 3652
+observation.images.front/chunk-000/file-008.mp4 23781
+observation.images.front/chunk-000/file-009.mp4 2134
+observation.images.front/chunk-000/file-010.mp4 5915
+observation.images.front/chunk-000/file-011.mp4 6177
+observation.images.front/chunk-000/file-012.mp4 11605
+observation.images.wrist/chunk-000/file-000.mp4 1307
+observation.images.wrist/chunk-000/file-001.mp4 6731
+observation.images.wrist/chunk-000/file-002.mp4 18214
+observation.images.wrist/chunk-000/file-003.mp4 19213
+observation.images.wrist/chunk-000/file-004.mp4 16387
+observation.images.wrist/chunk-000/file-005.mp4 12305
+observation.images.wrist/chunk-000/file-006.mp4 12975
+observation.images.wrist/chunk-000/file-007.mp4 3652
+observation.images.wrist/chunk-000/file-008.mp4 19296
+observation.images.wrist/chunk-000/file-009.mp4 6619
+observation.images.wrist/chunk-000/file-010.mp4 5915
+observation.images.wrist/chunk-000/file-011.mp4 6177
+observation.images.wrist/chunk-000/file-012.mp4 11605
+data rows 140396 video frames {'front': 140396, 'wrist': 140396} OK

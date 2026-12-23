@@ -1,0 +1,10 @@
+109 start moving/other object frames 100 - 100 count 1 of 101 max area 77
+116 end moving/other object frames 946 - 946 count 1 of 97 max area 129
+Traceback (most recent call last):
+  File "/home/qi/three_balls/check_round3/hand2.py", line 15, in <module>
+    cv2.imwrite('ep97_start.jpg',np.vstack([np.hstack(t85[k:k+4]) for k in range(0,16,4)]))
+                                            ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qi/miniforge3/envs/lerobot071/lib/python3.12/site-packages/numpy/_core/shape_base.py", line 365, in hstack
+    return _nx.concatenate(arrs, 1, dtype=dtype, casting=casting)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: need at least one array to concatenate

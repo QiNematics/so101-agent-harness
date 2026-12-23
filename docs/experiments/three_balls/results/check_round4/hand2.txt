@@ -1,0 +1,6 @@
+128 end moving/other object frames 880 - 882 count 3 of 74 max area 87
+130 start moving/other object frames 2 - 4 count 2 of 54 max area 114
+132 start moving/other object frames 0 - 0 count 1 of 44 max area 97
+134 start moving/other object frames 1 - 1 count 1 of 36 max area 114
+139 start moving/other object frames 4 - 4 count 1 of 63 max area 71
+142 end moving/other object frames 901 - 916 count 16 of 145 max area 129
