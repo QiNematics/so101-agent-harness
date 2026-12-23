@@ -1,0 +1,6 @@
+wrist decoded 3911 table 3911 pts increasing True max pts step ms 33.3
+ ep0 near-identical frames 119 longest runs(start s,len) [(0.7, 1), (0.77, 1), (0.9, 1), (0.97, 1)] | sharp med 325 p5 152 min 92 | bright med 57.1 range 50.9-90.2 max step 3.2
+ ep1 near-identical frames 367 longest runs(start s,len) [(0.03, 1), (0.1, 1), (0.17, 1), (0.23, 1)] | sharp med 511 p5 504 min 453 | bright med 55.2 range 51.3-56.9 max step 0.9
+ ep2 near-identical frames 46 longest runs(start s,len) [(1.1, 1), (4.17, 1), (6.5, 1), (9.17, 1)] | sharp med 259 p5 168 min 123 | bright med 68.9 range 45.7-109.8 max step 3.3
+ ep3 near-identical frames 61 longest runs(start s,len) [(0.1, 1), (0.17, 1), (0.23, 1), (0.3, 1)] | sharp med 241 p5 135 min 84 | bright med 60.7 range 45.0-100.2 max step 3.1
+ ep4 near-identical frames 57 longest runs(start s,len) [(0.03, 1), (0.1, 1), (0.17, 1), (0.3, 1)] | sharp med 271 p5 153 min 107 | bright med 66.2 range 46.5-95.1 max step 3.0
