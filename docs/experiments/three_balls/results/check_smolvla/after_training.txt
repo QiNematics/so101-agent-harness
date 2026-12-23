@@ -1,0 +1,48 @@
+training ended Mi 23. Dez 21:53:31 CET 2026
+
+Training: 100%|██████████| 16000/16000 [1:45:53<00:00,  2.52step/s]
+INFO 2026-12-23 21:53:27 t_train.py:1019 End of training
+test /home/qi/three_balls/train/smolvla_mix16k/checkpoints/016000 21:53:31
+Reducing the number of VLM layers to 16 ...
+frames x conditions done 145 x 3 s 136
+test /home/qi/three_balls/train/smolvla_mix16k/checkpoints/012000 21:55:52
+Reducing the number of VLM layers to 16 ...
+frames x conditions done 145 x 3 s 136
+test /home/qi/three_balls/train/smolvla_mix16k/checkpoints/008000 21:58:13
+Reducing the number of VLM layers to 16 ...
+frames x conditions done 145 x 3 s 136
+test /home/qi/three_balls/train/smolvla_mix16k/checkpoints/004000 22:00:35
+Reducing the number of VLM layers to 16 ...
+frames x conditions done 145 x 3 s 136
+tests ended Mi 23. Dez 22:02:56 CET 2026
+CEILING half    ball decoded from the recorded human motion itself: 0.33
+CEILING onset   ball decoded from the recorded human motion itself: 0.58
+CEILING moving  ball decoded from the recorded human motion itself: 0.73
+===== res_016000.npz
+half   seen 50-144       n 95 | nearest ball 0.34 [0.33,0.35] P/B/G 0.38/0.28/0.35 | same-layout path 0.36 P/B/G 0.38/0.36/0.35 | pan order of two texts 0.58 (n 920) | recorded motion fits its own text best 0.49 P/B/G 0.15/0.71/0.56 | moves>3 0.94 text diff 2.58 seed sd 3.00
+half   NOT trained 0-49  n 50 | nearest ball 0.34 [0.32,0.36] P/B/G 0.34/0.34/0.35 | same-layout path nan P/B/G - | pan order of two texts 0.53 (n 484) | recorded motion fits its own text best 0.02 P/B/G 0.02/ -  / -   | moves>3 0.99 text diff 3.80 seed sd 2.69
+onset  seen 50-144       n 95 | nearest ball 0.38 [0.36,0.40] P/B/G 0.47/0.34/0.34 | same-layout path 0.42 P/B/G 0.42/0.44/0.39 | pan order of two texts 0.64 (n 920) | recorded motion fits its own text best 0.78 P/B/G 0.96/0.79/0.62 | moves>3 1.00 text diff 3.38 seed sd 2.08
+onset  NOT trained 0-49  n 50 | nearest ball 0.32 [0.30,0.35] P/B/G 0.27/0.36/0.34 | same-layout path nan P/B/G - | pan order of two texts 0.53 (n 484) | recorded motion fits its own text best 0.10 P/B/G 0.10/ -  / -   | moves>3 1.00 text diff 4.35 seed sd 2.14
+moving seen 50-144       n 95 | nearest ball 0.38 [0.35,0.40] P/B/G 0.47/0.28/0.38 | same-layout path 0.40 P/B/G 0.38/0.43/0.38 | pan order of two texts 0.69 (n 920) | recorded motion fits its own text best 0.92 P/B/G 0.81/0.94/0.97 | moves>3 0.99 text diff 2.88 seed sd 1.69
+moving NOT trained 0-49  n 50 | nearest ball 0.33 [0.29,0.36] P/B/G 0.32/0.34/0.33 | same-layout path nan P/B/G - | pan order of two texts 0.49 (n 484) | recorded motion fits its own text best 0.12 P/B/G 0.12/ -  / -   | moves>3 1.00 text diff 3.42 seed sd 1.82
+===== res_012000.npz
+half   seen 50-144       n 95 | nearest ball 0.33 [0.32,0.34] P/B/G 0.37/0.28/0.35 | same-layout path 0.36 P/B/G 0.38/0.37/0.35 | pan order of two texts 0.59 (n 920) | recorded motion fits its own text best 0.48 P/B/G 0.26/0.65/0.50 | moves>3 0.93 text diff 2.56 seed sd 3.08
+half   NOT trained 0-49  n 50 | nearest ball 0.34 [0.33,0.36] P/B/G 0.33/0.34/0.36 | same-layout path nan P/B/G - | pan order of two texts 0.52 (n 484) | recorded motion fits its own text best 0.02 P/B/G 0.02/ -  / -   | moves>3 0.99 text diff 3.74 seed sd 2.78
+onset  seen 50-144       n 95 | nearest ball 0.38 [0.36,0.39] P/B/G 0.47/0.32/0.34 | same-layout path 0.42 P/B/G 0.41/0.44/0.40 | pan order of two texts 0.64 (n 920) | recorded motion fits its own text best 0.78 P/B/G 1.00/0.79/0.59 | moves>3 1.00 text diff 3.27 seed sd 2.24
+onset  NOT trained 0-49  n 50 | nearest ball 0.32 [0.29,0.35] P/B/G 0.28/0.35/0.34 | same-layout path nan P/B/G - | pan order of two texts 0.55 (n 484) | recorded motion fits its own text best 0.10 P/B/G 0.10/ -  / -   | moves>3 1.00 text diff 4.23 seed sd 2.31
+moving seen 50-144       n 95 | nearest ball 0.37 [0.35,0.39] P/B/G 0.47/0.28/0.38 | same-layout path 0.40 P/B/G 0.38/0.43/0.38 | pan order of two texts 0.69 (n 920) | recorded motion fits its own text best 0.92 P/B/G 0.93/0.91/0.91 | moves>3 0.99 text diff 2.81 seed sd 1.81
+moving NOT trained 0-49  n 50 | nearest ball 0.33 [0.30,0.35] P/B/G 0.31/0.33/0.34 | same-layout path nan P/B/G - | pan order of two texts 0.48 (n 484) | recorded motion fits its own text best 0.16 P/B/G 0.16/ -  / -   | moves>3 1.00 text diff 3.29 seed sd 1.98
+===== res_008000.npz
+half   seen 50-144       n 95 | nearest ball 0.33 [0.32,0.35] P/B/G 0.39/0.27/0.35 | same-layout path 0.38 P/B/G 0.42/0.33/0.38 | pan order of two texts 0.61 (n 920) | recorded motion fits its own text best 0.46 P/B/G 0.19/0.65/0.50 | moves>3 0.96 text diff 2.06 seed sd 4.10
+half   NOT trained 0-49  n 50 | nearest ball 0.34 [0.32,0.36] P/B/G 0.34/0.33/0.36 | same-layout path nan P/B/G - | pan order of two texts 0.49 (n 484) | recorded motion fits its own text best 0.02 P/B/G 0.02/ -  / -   | moves>3 1.00 text diff 2.70 seed sd 3.58
+onset  seen 50-144       n 95 | nearest ball 0.36 [0.34,0.37] P/B/G 0.46/0.27/0.35 | same-layout path 0.40 P/B/G 0.41/0.42/0.36 | pan order of two texts 0.63 (n 920) | recorded motion fits its own text best 0.67 P/B/G 0.78/0.82/0.44 | moves>3 1.00 text diff 2.75 seed sd 3.22
+onset  NOT trained 0-49  n 50 | nearest ball 0.33 [0.31,0.35] P/B/G 0.33/0.32/0.34 | same-layout path nan P/B/G - | pan order of two texts 0.46 (n 484) | recorded motion fits its own text best 0.06 P/B/G 0.06/ -  / -   | moves>3 1.00 text diff 3.11 seed sd 3.11
+moving seen 50-144       n 95 | nearest ball 0.39 [0.37,0.41] P/B/G 0.49/0.26/0.41 | same-layout path 0.37 P/B/G 0.36/0.38/0.38 | pan order of two texts 0.68 (n 920) | recorded motion fits its own text best 0.76 P/B/G 0.63/1.00/0.62 | moves>3 0.99 text diff 2.55 seed sd 2.53
+moving NOT trained 0-49  n 50 | nearest ball 0.33 [0.31,0.35] P/B/G 0.32/0.32/0.36 | same-layout path nan P/B/G - | pan order of two texts 0.45 (n 484) | recorded motion fits its own text best 0.08 P/B/G 0.08/ -  / -   | moves>3 1.00 text diff 2.60 seed sd 2.69
+===== res_004000.npz
+half   seen 50-144       n 95 | nearest ball 0.33 [0.32,0.34] P/B/G 0.43/0.27/0.30 | same-layout path 0.33 P/B/G 0.36/0.28/0.35 | pan order of two texts 0.56 (n 920) | recorded motion fits its own text best 0.41 P/B/G 0.07/0.88/0.21 | moves>3 0.95 text diff 2.42 seed sd 6.21
+half   NOT trained 0-49  n 50 | nearest ball 0.33 [0.32,0.34] P/B/G 0.33/0.30/0.36 | same-layout path nan P/B/G - | pan order of two texts 0.50 (n 484) | recorded motion fits its own text best 0.00 P/B/G 0.00/ -  / -   | moves>3 0.98 text diff 2.42 seed sd 5.69
+onset  seen 50-144       n 95 | nearest ball 0.34 [0.32,0.35] P/B/G 0.44/0.25/0.31 | same-layout path 0.34 P/B/G 0.38/0.34/0.31 | pan order of two texts 0.54 (n 920) | recorded motion fits its own text best 0.36 P/B/G 0.63/0.50/0.00 | moves>3 0.99 text diff 2.53 seed sd 6.58
+onset  NOT trained 0-49  n 50 | nearest ball 0.31 [0.29,0.33] P/B/G 0.29/0.31/0.34 | same-layout path nan P/B/G - | pan order of two texts 0.51 (n 484) | recorded motion fits its own text best 0.16 P/B/G 0.16/ -  / -   | moves>3 0.99 text diff 2.57 seed sd 6.05
+moving seen 50-144       n 95 | nearest ball 0.34 [0.32,0.36] P/B/G 0.44/0.24/0.34 | same-layout path 0.36 P/B/G 0.39/0.38/0.32 | pan order of two texts 0.55 (n 920) | recorded motion fits its own text best 0.47 P/B/G 0.41/0.65/0.35 | moves>3 0.99 text diff 2.22 seed sd 5.38
+moving NOT trained 0-49  n 50 | nearest ball 0.33 [0.31,0.35] P/B/G 0.33/0.30/0.36 | same-layout path nan P/B/G - | pan order of two texts 0.49 (n 484) | recorded motion fits its own text best 0.10 P/B/G 0.10/ -  / -   | moves>3 0.99 text diff 2.35 seed sd 5.51

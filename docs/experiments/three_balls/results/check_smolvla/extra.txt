@@ -1,0 +1,15 @@
+recorded sets, pan order right half 0.55 n 56
+recorded sets, pan order right onset 0.91 n 56
+recorded sets, pan order right moving 1.0 n 56
+004000 half text=recorded colour: hit 0.29 | other text: hit named 0.36, goes to recorded ball 0.29 | pan order seed-mean, per episode 0.55 [0.49,0.61]
+004000 onset text=recorded colour: hit 0.34 | other text: hit named 0.33, goes to recorded ball 0.33 | pan order seed-mean, per episode 0.54 [0.47,0.60]
+004000 moving text=recorded colour: hit 0.41 | other text: hit named 0.31, goes to recorded ball 0.37 | pan order seed-mean, per episode 0.54 [0.47,0.60]
+008000 half text=recorded colour: hit 0.31 | other text: hit named 0.35, goes to recorded ball 0.30 | pan order seed-mean, per episode 0.59 [0.51,0.66]
+008000 onset text=recorded colour: hit 0.47 | other text: hit named 0.30, goes to recorded ball 0.42 | pan order seed-mean, per episode 0.65 [0.57,0.72]
+008000 moving text=recorded colour: hit 0.62 | other text: hit named 0.27, goes to recorded ball 0.50 | pan order seed-mean, per episode 0.68 [0.61,0.74]
+012000 half text=recorded colour: hit 0.30 | other text: hit named 0.35, goes to recorded ball 0.29 | pan order seed-mean, per episode 0.57 [0.50,0.64]
+012000 onset text=recorded colour: hit 0.53 | other text: hit named 0.30, goes to recorded ball 0.43 | pan order seed-mean, per episode 0.62 [0.55,0.68]
+012000 moving text=recorded colour: hit 0.64 | other text: hit named 0.24, goes to recorded ball 0.53 | pan order seed-mean, per episode 0.68 [0.61,0.75]
+016000 half text=recorded colour: hit 0.31 | other text: hit named 0.36, goes to recorded ball 0.30 | pan order seed-mean, per episode 0.58 [0.50,0.65]
+016000 onset text=recorded colour: hit 0.54 | other text: hit named 0.30, goes to recorded ball 0.42 | pan order seed-mean, per episode 0.64 [0.57,0.70]
+016000 moving text=recorded colour: hit 0.65 | other text: hit named 0.24, goes to recorded ball 0.53 | pan order seed-mean, per episode 0.69 [0.62,0.76]
