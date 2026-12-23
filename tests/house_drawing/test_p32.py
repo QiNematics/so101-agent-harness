@@ -112,3 +112,45 @@ def test_shaking_in_the_test_motion_stops_before_drawing():
     a.read = shaky
     log, _, err = dr.execute(a, KIN, Q0, *PLAN, HOUSE, CTRL, 32, OLD, corr=0.75)
     assert isinstance(err, ShakeStop) and log[-1][1] in ("raise", "test") and a.p[-1] == 16
+
+
+class RestArm:
+    """只用来测自动关扭矩的规则。"""
+
+    mid = np.zeros(5)
+
+    def __init__(self, off=0, p=16):
+        self.q, self.p, self.on = (
+            (dr.auto_release.__globals__["REST"] + np.eye(5)[2] * off) * RAD,
+            p,
+            1,
+        )
+
+    def gains(self):
+        return {i: [self.p, 0, 32, 1] for i in IDS}
+
+    def _median(self):
+        return self.q
+
+    def torque_flags(self):
+        return [self.on] * 5 + [0]
+
+    def release(self):
+        self.on = 0
+
+
+@pytest.mark.parametrize(
+    "off,p,err,released",
+    [
+        (0, 16, None, True),
+        (8, 16, None, True),
+        (20, 16, None, False),
+        (0, 32, None, False),
+        (0, 16, RuntimeError(), False),
+        (0, 16, KeyboardInterrupt(), False),
+        (np.nan, 16, None, False),
+    ],
+)
+def test_torque_only_released_in_rest_pose_after_normal_end(off, p, err, released):
+    a = RestArm(off, p)
+    assert dr.auto_release(a, err) == released and a.on == (not released)

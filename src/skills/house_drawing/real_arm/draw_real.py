@@ -20,6 +20,7 @@ from so101_house.draw_house import Q_SEED
 from so101_house.kinematics import ARM_JOINTS, Kinematics
 from so101_house.sim_arm import SimArm
 from so101_house.trajectory import HouseConfig, cartesian_path, house_points, joint_path
+from release import auto_release
 from zero_fit import load_fit
 
 HERE = LOGS
@@ -434,6 +435,7 @@ def main():
     print("结果：", "正常完成，已放回原姿势" if err is None else f"已停止，保持位置：{err!r}")
     print(f"丢弃读数 {rej}，超时周期 {arm.overruns}，峰值电流 A {arm.peak_current.round(2)}")
     print("现在的增益：", arm.gains(), " 扭矩状态：", arm.torque_flags())
+    auto_release(arm, err)
     arm.close()
     if err is not None:
         sys.exit(2)

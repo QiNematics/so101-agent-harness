@@ -448,6 +448,7 @@ def main():
     print(
         "增益：", arm.gains(), "扭矩：", arm.torque_flags(), "峰值电流", arm.peak_current.round(2)
     )
+    dr.auto_release(arm, err)
     arm.close()
     if D:
         show(summary(D))
