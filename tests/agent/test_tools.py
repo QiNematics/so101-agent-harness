@@ -1,0 +1,282 @@
+"""每一种返回结果都至少有一个测试。只用标准库，pytest 也能跑。"""
+
+import json
+import sys
+import threading
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+
+from agent.results import Color, Place, Reason, Status  # noqa: E402
+from agent.tools import BallTools, Config  # noqa: E402
+from tests.agent.fakes import FAR, HOME, FakeArm, FakeCamera, FakeClock, FakeSkill  # noqa: E402
+
+SEEN = set()  # 测试中出现过的 (status, reason)
+
+
+class Case(unittest.TestCase):
+    def build(self, arm=None, camera=None, skill=None, **config):
+        self.arm, self.camera = arm or FakeArm(), camera or FakeCamera()
+        self.skill, self.clock = skill or FakeSkill(lambda: None), FakeClock()
+        self.tools = BallTools(
+            self.arm, self.camera, self.skill, Config(**config), clock=self.clock
+        )
+        return self.tools
+
+    def check(self, result, status, reason=None):
+        self.assertEqual((result.status, result.reason), (status, reason), result.detail)
+        SEEN.add((result.status, result.reason))
+        json.dumps(result.to_dict())  # 每个结果都能写进日志
+        if status is Status.REJECTED:
+            self.assertEqual(self.arm.sent, [], "被拒绝的调用不能让手臂动")
+        return result
+
+    def grip(self, value):
+        return lambda: setattr(self.arm, "holding", value)
+
+    def put(self, **places):
+        return lambda: self.camera.put(**places)
+
+
+class Observe(Case):
+    def test_ok(self):
+        self.build(camera=FakeCamera(blue="in_box"))
+        r = self.check(self.tools.observe(), Status.OK)
+        self.assertEqual(r.scene[Color.BLUE], Place.IN_BOX)
+        self.assertEqual(self.arm.sent, [])
+
+    def test_missing_color_is_unknown(self):
+        self.build()
+        del self.camera.scene[Color.PINK]
+        self.assertEqual(self.tools.observe().scene[Color.PINK], Place.UNKNOWN)
+
+    def test_camera_fault(self):
+        self.build().camera.error = "相机掉线"
+        self.check(self.tools.observe(), Status.FAILED, Reason.HARDWARE_ERROR)
+
+
+class PickPreconditions(Case):
+    def test_rejected(self):
+        cases = [
+            (Reason.INVALID_ARGUMENT, "red", {}),
+            (Reason.GRIPPER_NOT_EMPTY, "blue", dict(arm=FakeArm(holding=True))),
+            (Reason.NOT_AT_HOME, "blue", dict(arm=FakeArm(joints=FAR))),
+            (Reason.ALREADY_IN_BOX, "blue", dict(camera=FakeCamera(blue="in_box"))),
+            (Reason.BALL_NOT_SEEN, "blue", dict(camera=FakeCamera(blue="unknown"))),
+        ]
+        for reason, color, setup in cases:
+            with self.subTest(reason.value):
+                self.build(**setup)
+                self.check(self.tools.pick_and_place(color), Status.REJECTED, reason)
+                self.assertEqual(self.skill.started, [])
+
+    def test_fault_before_moving_does_not_lock(self):
+        self.build().arm.read_error = "舵机没有回应"
+        self.check(
+            self.tools.pick_and_place("blue"), Status.REJECTED, Reason.HARDWARE_ERROR
+        )
+        self.arm.read_error = None
+        self.assertIsNot(self.tools.pick_and_place("blue").reason, Reason.STOPPED)
+
+
+class PickOutcomes(Case):
+    def pick(self, *script, status, reason=None, **setup):
+        self.build(skill=FakeSkill(*script), **setup)
+        return self.check(self.tools.pick_and_place("blue"), status, reason)
+
+    def test_ok(self):
+        r = self.pick(self.grip(True), self.grip(False), self.put(blue="in_box"), status=Status.OK)
+        self.assertEqual(r.scene[Color.BLUE], Place.IN_BOX)
+        self.assertEqual(self.skill.started, [Color.BLUE])
+
+    def test_not_grasped(self):
+        self.pick(lambda: None, status=Status.FAILED, reason=Reason.NOT_GRASPED)
+
+    def test_dropped(self):
+        self.pick(
+            self.grip(True), self.grip(False), status=Status.FAILED, reason=Reason.DROPPED
+        )
+
+    def test_wrong_ball(self):
+        self.pick(
+            self.grip(True),
+            self.grip(False),
+            self.put(green="in_box"),
+            status=Status.FAILED,
+            reason=Reason.WRONG_BALL,
+        )
+
+    def test_ball_already_in_box_is_not_a_wrong_ball(self):
+        self.pick(self.put(blue="in_box"), camera=FakeCamera(green="in_box"), status=Status.OK)
+
+    def test_cannot_see_result(self):
+        self.pick(
+            self.put(blue="unknown"), status=Status.UNCERTAIN, reason=Reason.RESULT_UNCLEAR
+        )
+
+    def test_ball_held_over_box_is_not_success(self):
+        self.pick(
+            self.grip(True),
+            self.put(blue="in_box"),
+            status=Status.UNCERTAIN,
+            reason=Reason.RESULT_UNCLEAR,
+        )
+
+    def test_camera_lost_after_motion(self):
+        self.pick(
+            lambda: setattr(self.camera, "error", "相机掉线"),
+            status=Status.UNCERTAIN,
+            reason=Reason.HARDWARE_ERROR,
+        )
+
+
+class PickInterrupted(Case):
+    def test_timeout_holds_but_does_not_lock(self):
+        self.build(skill=FakeSkill(endless=True))
+        r = self.check(self.tools.pick_and_place("blue"), Status.FAILED, Reason.TIMEOUT)
+        self.assertAlmostEqual(r.seconds, 60, delta=0.1)
+        self.assertEqual(self.arm.holds, 1)
+        self.check(self.tools.go_home(), Status.OK)
+
+    def test_slow_thinking_counts_and_is_not_sent(self):
+        self.build(skill=FakeSkill(lambda: self.clock.sleep(100)))
+        self.check(self.tools.pick_and_place("blue"), Status.FAILED, Reason.TIMEOUT)
+        self.assertEqual(self.arm.sent, [])
+
+    def test_faults_hold_and_lock(self):
+        def crash():
+            raise ValueError("模型输出不对")
+
+        def lose_servo():
+            self.arm.send_error = "舵机没有回应"
+
+        for script, reason in [(lose_servo, Reason.HARDWARE_ERROR), (crash, Reason.SKILL_ERROR)]:
+            with self.subTest(reason.value):
+                self.build(skill=FakeSkill(lambda: None, script))
+                self.check(self.tools.pick_and_place("blue"), Status.FAILED, reason)
+                self.assertEqual(self.arm.holds, 1)
+                sent = len(self.arm.sent)
+                self.assertIs(self.tools.go_home().reason, Reason.STOPPED)
+                self.assertEqual(len(self.arm.sent), sent)
+
+    def test_hold_failure_is_reported(self):
+        self.build(skill=FakeSkill(endless=True)).arm.hold_error = "串口断了"
+        r = self.check(
+            self.tools.pick_and_place("blue"), Status.FAILED, Reason.HARDWARE_ERROR
+        )
+        self.assertIn("断电", r.detail)
+        self.assertIs(self.tools.go_home().reason, Reason.STOPPED)
+
+    def test_ctrl_c_holds_and_still_exits(self):
+        def ctrl_c():
+            raise KeyboardInterrupt
+
+        self.build(skill=FakeSkill(ctrl_c))
+        with self.assertRaises(KeyboardInterrupt):
+            self.tools.pick_and_place("blue")
+        self.assertEqual(self.arm.holds, 1)
+        self.check(self.tools.observe(), Status.OK)  # 硬件占用已经释放
+
+
+class GoHome(Case):
+    def test_ok_and_gripper_untouched(self):
+        self.build(arm=FakeArm(joints=FAR, holding=True))
+        r = self.check(self.tools.go_home(), Status.OK)
+        self.assertEqual(self.arm.joints, HOME)
+        self.assertEqual({a.gripper for a in self.arm.sent}, {None})
+        self.assertLess(r.seconds, 3)
+
+    def test_speed_limit(self):
+        self.build(arm=FakeArm(joints=FAR))
+        self.tools.go_home()
+        path = [FAR, *(a.joints for a in self.arm.sent)]
+        step = max(abs(x - y) for a, b in zip(path, path[1:]) for x, y in zip(a, b))
+        self.assertLessEqual(step, 1.0 + 1e-9)  # 30 度/秒，每秒 30 拍
+
+    def test_blocked_arm_stops_early_and_locks(self):
+        self.build(arm=FakeArm(joints=FAR)).arm.stuck = True
+        r = self.check(self.tools.go_home(), Status.FAILED, Reason.HARDWARE_ERROR)
+        self.assertLess(r.seconds, 1)
+        self.assertEqual(self.arm.holds, 1)
+        self.assertIs(self.tools.go_home().reason, Reason.STOPPED)
+
+    def test_timeout(self):
+        self.build(arm=FakeArm(joints=FAR), home_timeout=0.5)
+        self.check(self.tools.go_home(), Status.FAILED, Reason.TIMEOUT)
+
+    def test_arm_not_readable(self):
+        self.build().arm.read_error = "舵机没有回应"
+        self.check(self.tools.go_home(), Status.REJECTED, Reason.HARDWARE_ERROR)
+
+
+class Stop(Case):
+    def test_locks_until_a_person_unlocks(self):
+        self.build()
+        self.check(self.tools.stop(), Status.OK)
+        self.assertEqual(self.arm.holds, 1)
+        self.check(self.tools.pick_and_place("blue"), Status.REJECTED, Reason.STOPPED)
+        self.check(self.tools.go_home(), Status.REJECTED, Reason.STOPPED)
+        self.check(self.tools.observe(), Status.OK)
+        self.tools.unlock()
+        self.check(self.tools.go_home(), Status.OK)
+
+    def test_hold_failure(self):
+        self.build().arm.hold_error = "串口断了"
+        r = self.check(self.tools.stop(), Status.FAILED, Reason.HARDWARE_ERROR)
+        self.assertIn("断电", r.detail)
+
+    def run_skill_blocked_in(self, stop_timeout):
+        """另一个线程在执行技能，并停在一次 next() 里，直到测试放行。"""
+        self.inside, self.go_on = threading.Event(), threading.Event()
+
+        def wait():
+            self.inside.set()
+            self.go_on.wait(5)
+
+        self.build(skill=FakeSkill(wait, endless=True), stop_timeout=stop_timeout)
+        self.results = []
+        worker = threading.Thread(
+            target=lambda: self.results.append(self.tools.pick_and_place("blue"))
+        )
+        worker.start()
+        self.addCleanup(worker.join, 5)
+        self.addCleanup(self.go_on.set)
+        self.assertTrue(self.inside.wait(5))
+        return worker
+
+    def test_stop_from_another_thread(self):
+        worker = self.run_skill_blocked_in(stop_timeout=5)
+        self.assertIs(self.tools.observe().reason, Reason.BUSY)
+        with self.assertRaises(RuntimeError):
+            self.tools.unlock()
+        stopper = threading.Thread(target=lambda: self.results.append(self.tools.stop()))
+        stopper.start()
+        while not self.tools._stopped.is_set():
+            pass
+        self.go_on.set()
+        worker.join(5)
+        stopper.join(5)
+        by_tool = {r.tool: r for r in self.results}
+        self.check(by_tool["pick_and_place"], Status.FAILED, Reason.STOPPED)
+        self.check(by_tool["stop"], Status.OK)
+        self.assertEqual(self.arm.sent, [])  # 停止之后一个目标也没有再发
+
+    def test_stop_admits_when_it_cannot_confirm(self):
+        self.run_skill_blocked_in(stop_timeout=0.05)
+        self.check(self.tools.go_home(), Status.REJECTED, Reason.BUSY)
+        r = self.check(self.tools.stop(), Status.FAILED, Reason.TIMEOUT)
+        self.assertIn("断电", r.detail)
+        self.assertEqual(self.arm.holds, 0)  # 没有和动作线程抢串口
+
+
+class ZCoverage(unittest.TestCase):
+    """按名字排在最后运行：所有固定的原因都真的出现过。"""
+
+    def test_every_reason_was_returned(self):
+        self.assertEqual({r for _, r in SEEN} - {None}, set(Reason))
+        self.assertEqual({s for s, _ in SEEN}, set(Status))
+
+
+if __name__ == "__main__":
+    unittest.main()
