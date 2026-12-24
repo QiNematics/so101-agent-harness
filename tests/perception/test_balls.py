@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from agent.interfaces import HardwareFault  # noqa: E402
 from agent.results import Color, Place, Reason, Status  # noqa: E402
 from agent.tools import BallTools  # noqa: E402
-from perception.balls import FrontCamera, analyse  # noqa: E402
+from perception.balls import FrontCamera, analyse, box_moved  # noqa: E402
 from tests.agent.fakes import FakeArm, FakeSkill  # noqa: E402
 
 BGR = {Color.PINK: (190, 145, 230), Color.BLUE: (217, 160, 30), Color.GREEN: (120, 190, 95)}
@@ -56,6 +56,19 @@ class Analyse(unittest.TestCase):
     def test_black_picture(self):
         scene = analyse(np.zeros((480, 640, 3), np.uint8)).scene
         self.assertEqual(set(scene.values()), {Place.UNKNOWN})
+
+
+class BoxMoved(unittest.TestCase):
+    def test_compares_with_the_recordings(self):
+        def box(x, y, angle):
+            return cv2.boxPoints(((x, y), (180, 200), angle))
+
+        self.assertEqual(box_moved(box(500, 233, 85)), "")
+        self.assertEqual(box_moved(box(500, 233, 89.5)), "")
+        self.assertIn("斜了约 9 度", box_moved(box(517, 202, 76)))
+        self.assertIn("斜了约 9 度", box_moved(box(500, 233, 4)))
+        self.assertIn("中心在", box_moved(box(400, 233, 85)))
+        self.assertTrue(box_moved(None))
 
 
 class Look(unittest.TestCase):

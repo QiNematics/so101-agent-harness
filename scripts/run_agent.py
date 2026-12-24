@@ -26,7 +26,7 @@ from agent.interfaces import HardwareFault  # noqa: E402
 from agent.planner import Report, put_away  # noqa: E402
 from agent.results import Color, Place, Reason, Status, ToolResult  # noqa: E402
 from agent.tools import BallTools, Config  # noqa: E402
-from perception.balls import FrontCamera, analyse  # noqa: E402
+from perception.balls import FrontCamera, analyse, box_moved  # noqa: E402
 from robot.marked_act import ActEngine, MarkedAct, use_mark_code  # noqa: E402
 from robot.so101 import JOINTS, So101Arm, bgr_grabber, fresh_frames  # noqa: E402
 
@@ -176,8 +176,12 @@ def look_at_table(robot, colors: list[Color], window: Window) -> bool:
             cv2.circle(shown, (x, y), 34, tone, 3)
     if seen.box is not None:
         cv2.polylines(shown, [seen.box], True, (255, 220, 0), 2)
+    if moved := box_moved(seen.box):
+        lines.append(f"  注意：{moved}。相机或盒子可能动过，最好先摆回去")
+    else:
+        lines.append("  盒子：在录制时的位置")
     say("看到：\n" + "\n".join(lines))
-    window.show(shown, "黄圈：垫子上的球；白圈：盒子里的球")
+    window.show(shown, ("注意：盒子的位置和录制时不同。" if moved else "") + "黄圈：垫子上的球；白圈：盒子里的球")
     return ready
 
 

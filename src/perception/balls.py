@@ -50,6 +50,24 @@ def find_box(hsv: np.ndarray) -> np.ndarray | None:
     return cv2.convexHull(hole)  # 盒底的暖色阴影会吃掉洞的一角，盒口本身是凸的，用凸包补回来
 
 
+def box_moved(box: np.ndarray | None) -> str:
+    """盒子在画面里和录制时差多少，写成给人看的话；没有差别就返回空字符串。
+
+    看球不需要这个检查，盒口每次都重新找。但模型是在录制时的画面上学的，相机转了可能抓得不准。
+    范围来自 145 段录制中 37 段的首帧和末帧：中心 x 485 到 520，y 188 到 276，边的方向 82 到 90 度。
+    """
+    if box is None:
+        return "看不全盒子的黄边"
+    (x, y), _, angle = cv2.minAreaRect(box)
+    turned = (angle - 85 + 45) % 90 - 45  # 方盒子转 90 度看起来一样
+    notes = []
+    if abs(turned) > 6:
+        notes.append(f"斜了约 {abs(turned):.0f} 度")
+    if not (475 <= x <= 530 and 178 <= y <= 286):
+        notes.append(f"中心在 ({x:.0f}, {y:.0f})，录制时在 (485–520, 188–276)")
+    return "和录制时比，盒子在画面里" + "，".join(notes) if notes else ""
+
+
 def analyse(frame: np.ndarray) -> Seen:
     """frame 是 BGR 画面，640×480。"""
     hsv = cv2.cvtColor(cv2.GaussianBlur(frame, (5, 5), 0), cv2.COLOR_BGR2HSV)

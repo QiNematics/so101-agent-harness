@@ -5,5 +5,5 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 source "${ARM_ENV:-$HOME/three_balls/env.sh}"
-export PATH="$HOME/miniforge3/envs/lerobot071/bin:$PATH" HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
+export PATH="$HOME/miniforge3/envs/lerobot071/bin:$PATH" HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 PYTHONDONTWRITEBYTECODE=1
 exec python "${ENTRY:-$HERE/run_agent.py}" "$@"

@@ -156,6 +156,7 @@ class WholeRun(unittest.TestCase):
         r = Run("--look")
         r.wait("看完按 Enter")
         self.assertIn("粉球：在垫子上，可以抓", r.text)
+        self.assertRegex(r.text, "注意：.*斜了约 [89] 度")  # 这一天相机真的转过
         r.type()
         self.assertEqual(r.end(), 0)
         self.assertEqual(r.events, [])
