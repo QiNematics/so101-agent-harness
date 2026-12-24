@@ -204,6 +204,13 @@ class GoHome(Case):
         self.assertEqual({a.gripper for a in self.arm.sent}, {None})
         self.assertLess(r.seconds, 3)
 
+    def test_closes_the_gripper_only_after_arriving(self):
+        self.build(arm=FakeArm(joints=FAR), home_gripper=0.0)
+        self.check(self.tools.go_home(), Status.OK)
+        closing = [a for a in self.arm.sent if a.gripper is not None]
+        self.assertEqual(self.arm.sent[-len(closing) :], closing)
+        self.assertEqual({(a.joints, a.gripper) for a in closing}, {(HOME, 0.0)})
+
     def test_speed_limit(self):
         self.build(arm=FakeArm(joints=FAR))
         self.tools.go_home()

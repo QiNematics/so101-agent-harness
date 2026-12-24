@@ -18,6 +18,10 @@ class Config:
     home: Joints = (-1.5, 25.0, 7.5, 64.0, -89.5)
     home_tolerance: float = 5.0  # 度
     home_speed: float = 30.0  # 度/秒
+    # 回到 home 以后把夹爪合到这个目标，和录制的起始姿势一样；None 表示不动夹爪。
+    # 合上不会让夹着的球掉下来，而且只在到家以后合，不会在垫子上碰到别的球
+    home_gripper: float | None = None
+    close_ticks: int = 15
     # 离 home 超过 far 时，先把肩关节抬到 raise_lift 再转底座，否则手指会从侧面撞上盒边
     far: float = 25.0
     raise_lift: float = 15.0
@@ -41,7 +45,7 @@ def _distance(a: Joints, b: Joints) -> float:
 
 
 class _HomeMotion:
-    """各关节匀速走向 home，夹爪不动。离得远时先抬高，再转回来。
+    """各关节匀速走向 home，到了再合上夹爪。离得远时先抬高，再转回来。
 
     从上一个目标往前走，不从读数往前走：静摩擦会让很小的一步推不动关节，
     如果每次都从读数重新算，目标就永远领先不了，手臂会一直停在原地。
@@ -51,6 +55,7 @@ class _HomeMotion:
         self.config = config
         self.target: Joints | None = None
         self.legs: list[Joints] = []  # 还没走到的路点
+        self.closing = config.close_ticks if config.home_gripper is not None else 0
 
     def next(self, state: ArmState) -> Action | None:
         c = self.config
@@ -61,16 +66,24 @@ class _HomeMotion:
                 self.legs.insert(0, (now[0], c.raise_lift, *now[2:]))
         if _distance(state.joints, self.target) > c.max_lag:
             raise HardwareFault("回家时手臂跟不上目标，可能被顶住了")
+        if not self.legs:
+            return self._close()
         if self.target == self.legs[0] and _distance(state.joints, self.target) <= c.home_tolerance:
             self.legs.pop(0)
             if not self.legs:
-                return None
+                return self._close()
         step = c.home_speed * c.period
         self.target = tuple(
             h if abs(h - t) <= step else t + (step if h > t else -step)
             for t, h in zip(self.target, self.legs[0], strict=True)
         )
         return Action(self.target)
+
+    def _close(self) -> Action | None:
+        if self.closing == 0:
+            return None
+        self.closing -= 1
+        return Action(self.target, self.config.home_gripper)
 
 
 class BallTools:
@@ -94,7 +107,7 @@ class BallTools:
         return self._call("pick_and_place", lambda: self._pick(color))
 
     def go_home(self) -> ToolResult:
-        """回到起始姿势，夹爪保持不变。"""
+        """回到起始姿势，再合上夹爪（如果设了 home_gripper）。"""
         return self._call("go_home", self._go_home)
 
     def stop(self) -> ToolResult:

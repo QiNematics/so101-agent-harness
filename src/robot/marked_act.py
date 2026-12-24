@@ -13,6 +13,7 @@ import numpy as np
 from agent.interfaces import Action, ArmState, Joints, SkillRefused
 from agent.results import Color
 
+from .empty_box import EmptyBox
 from .so101 import KEYS, So101Arm, fresh_frames
 
 TASK = "Put the marked ball into the box"
@@ -69,27 +70,36 @@ class MarkedAct:
         front_camera,
         engine,
         home: Joints,
-        on_look: Callable[[Color, np.ndarray], None] = lambda color, picture: None,
+        on_look: Callable[[Color, np.ndarray, np.ndarray], None] = lambda color, picture, model: None,
     ):
         self.arm, self.camera, self.engine, self.home = arm, front_camera, engine, home
         self.on_look = on_look
 
     def start(self, color: Color):
         from look import FRAMES, examine, picture
+        from marker import mark_front
 
         frames = fresh_frames(self.camera, FRAMES)
         look = examine(frames, color.value)
         if look.problem:
             raise SkillRefused(look.problem)
         # look.question 只是说别的球不在垫子上。真机验证过，盒子里有球也能继续，所以不问
-        self.on_look(color, picture(frames[-1], look.target))
+        empty = EmptyBox(frames)
+        self.on_look(color, picture(frames[-1], look.target), mark_front(empty(frames[-1]), look.target))
         self.engine.reset()
-        return _Motion(self.arm, self.engine, look.target, Finished(self.home))
+        return _Motion(self.arm, self.engine, look.target, Finished(self.home), empty)
 
 
 class _Motion:
-    def __init__(self, arm: So101Arm, engine, target: tuple[float, float], finished: Finished):
+    # 40 秒还没到盒子那边，手里也没有球，就当作没夹到，早点结束好重试。
+    # 145 段录制最慢 29 秒到盒子；真机上有一次第一下没夹到，模型自己第二下夹到了，32 秒到盒子，所以不能更短
+    GIVE_UP_TICKS = 1200
+
+    def __init__(
+        self, arm: So101Arm, engine, target: tuple[float, float], finished: Finished, empty: EmptyBox
+    ):
         self.arm, self.engine, self.target, self.finished = arm, engine, target, finished
+        self.empty, self.ticks = empty, 0
 
     def next(self, state: ArmState) -> Action | None:
         from marker import mark_front, mark_wrist
@@ -97,8 +107,11 @@ class _Motion:
         seen = self.arm.latest  # 工具刚刚读过，不再读一次
         if self.finished.update(state.joints, seen["gripper.pos"]):
             return None
+        self.ticks += 1
+        if self.ticks > self.GIVE_UP_TICKS and not self.finished.box and not state.holding:
+            return None
         marked = {k: seen[k] for k in KEYS}
-        marked["front"] = mark_front(seen["front"], self.target)
+        marked["front"] = mark_front(self.empty(seen["front"]), self.target)
         marked["wrist"] = mark_wrist(seen["wrist"])
         goal = [float(v) for v in self.engine.get_action(marked)]
         return Action(tuple(goal[:5]), goal[5])

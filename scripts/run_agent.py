@@ -348,9 +348,12 @@ def main(make_engine=ActEngine, make_robot=build_robot) -> int:
             raise Refuse("手臂不在录制时的起始姿势：" + "，".join(off) + "。请摆好再来。")
         home = state.joints  # 回到它原来自己躺着的地方，最后松力时才不会掉
 
-        def on_look(color, rgb):
+        def on_look(color, rgb, model):
+            """rgb 是给人看的，model 是模型看到的：灰色，画了圈，盒子里已有的球抹掉了。"""
             window.show(rgb, f"正在抓{NAMES[color]}")
-            cv2.imencode(".png", rgb[..., ::-1])[1].tofile(folder / f"{time.strftime('%H%M%S')}_{color.value}.png")
+            name = f"{time.strftime('%H%M%S')}_{color.value}"
+            for end, image in (("", rgb), ("_model", model)):
+                cv2.imencode(".png", image[..., ::-1])[1].tofile(folder / f"{name}{end}.png")
 
         front = robot.cameras["front"]
         tools = BallTools(
@@ -358,7 +361,7 @@ def main(make_engine=ActEngine, make_robot=build_robot) -> int:
             FrontCamera(bgr_grabber(front)),
             MarkedAct(arm, front, engine, home, on_look),
             # 舵机在重力下会比目标低 4 到 6 度，所以 5 度不够
-            Config(home=home, home_tolerance=8.0),
+            Config(home=home, home_tolerance=8.0, home_gripper=0.0),
         )
         report, stopped, alone = supervise(tools, colors, args.tries, log, person)
         if not alone:
