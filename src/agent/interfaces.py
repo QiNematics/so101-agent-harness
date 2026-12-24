@@ -16,6 +16,10 @@ class HardwareFault(Exception):
     """舵机、串口或相机出了问题，或者手臂被顶住。"""
 
 
+class SkillRefused(Exception):
+    """技能看过画面后决定不抓，例如两个球靠得太近。只能在 Skill.start() 里抛，这时手臂还没有动。"""
+
+
 @dataclass(frozen=True)
 class ArmState:
     joints: Joints
@@ -33,7 +37,7 @@ class Arm(Protocol):
         """读不到时抛 HardwareFault。"""
 
     def send(self, action: Action) -> None:
-        """发送一个目标。超出限位、突跳或不是有限数的目标必须拒绝，并抛 HardwareFault。"""
+        """发送一个目标。不是有限数的目标必须拒绝，并抛 HardwareFault；突跳必须限幅。"""
 
     def hold(self) -> None:
         """停在当前位置，扭矩保持。不能关扭矩，否则手臂会掉下来。"""
@@ -51,4 +55,4 @@ class Motion(Protocol):
 
 class Skill(Protocol):
     def start(self, color: Color) -> Motion:
-        """开始抓一种颜色的球。可以是 SmolVLA，也可以是每种颜色一个 ACT。"""
+        """开始抓一种颜色的球。不能抓时抛 SkillRefused。"""

@@ -1,6 +1,6 @@
 """假的时钟、手臂、相机和技能。不导入任何串口或相机库。"""
 
-from agent.interfaces import Action, ArmState, HardwareFault
+from agent.interfaces import Action, ArmState, HardwareFault, SkillRefused
 from agent.results import Color, Place
 from agent.tools import Config
 
@@ -66,8 +66,11 @@ class FakeSkill:
 
     def __init__(self, *script, endless=False):
         self.script, self.endless, self.started = script, endless, []
+        self.refusal = None
 
     def start(self, color):
+        if self.refusal:
+            raise SkillRefused(self.refusal)
         self.started.append(color)
         return _Script(list(self.script), self.endless)
 

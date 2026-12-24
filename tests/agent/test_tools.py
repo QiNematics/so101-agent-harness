@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
+from agent.interfaces import SkillRefused  # noqa: E402
 from agent.results import Color, Place, Reason, Status  # noqa: E402
 from agent.tools import BallTools, Config  # noqa: E402
 from tests.agent.fakes import FAR, HOME, FakeArm, FakeCamera, FakeClock, FakeSkill  # noqa: E402
@@ -70,6 +71,22 @@ class PickPreconditions(Case):
                 self.build(**setup)
                 self.check(self.tools.pick_and_place(color), Status.REJECTED, reason)
                 self.assertEqual(self.skill.started, [])
+
+    def test_skill_may_refuse_without_locking(self):
+        self.build().skill.refusal = "两个球太近"
+        self.check(self.tools.pick_and_place("blue"), Status.REJECTED, Reason.NOT_PICKABLE)
+        self.assertEqual(self.arm.holds, 0)
+        self.skill.refusal = None
+        self.assertIsNot(self.tools.pick_and_place("blue").reason, Reason.STOPPED)
+
+    def test_refusing_after_the_start_is_a_skill_error(self):
+        def late():
+            raise SkillRefused("太晚了")
+
+        self.build(skill=FakeSkill(lambda: None, late))
+        r = self.tools.pick_and_place("blue")
+        self.assertEqual((r.status, r.reason), (Status.FAILED, Reason.SKILL_ERROR))
+        self.assertEqual(self.arm.holds, 1)
 
     def test_fault_before_moving_does_not_lock(self):
         self.build().arm.read_error = "舵机没有回应"
@@ -268,6 +285,24 @@ class Stop(Case):
         r = self.check(self.tools.stop(), Status.FAILED, Reason.TIMEOUT)
         self.assertIn("断电", r.detail)
         self.assertEqual(self.arm.holds, 0)  # 没有和动作线程抢串口
+
+
+class HomePath(Case):
+    def test_far_away_raises_the_arm_before_turning(self):
+        self.build(arm=FakeArm(joints=(-45.0, 70.0, -20.0, 40.0, -89.5)))
+        self.check(self.tools.go_home(), Status.OK)
+        path = [a.joints for a in self.arm.sent]
+        turned = next(i for i, j in enumerate(path) if j[0] != -45.0)
+        self.assertLessEqual(path[turned - 1][1], Config().raise_lift)
+        self.assertEqual(path[-1], HOME)
+        self.assertLessEqual(
+            max(abs(a - b) for p, q in zip(path, path[1:]) for a, b in zip(p, q)), 1.001
+        )
+
+    def test_near_home_goes_straight(self):
+        self.build(arm=FakeArm(joints=(3.0, 40.0, 0.0, 60.0, -89.5)))
+        self.check(self.tools.go_home(), Status.OK)
+        self.assertGreaterEqual(min(a.joints[1] for a in self.arm.sent), HOME[1])
 
 
 class ZCoverage(unittest.TestCase):

@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
+from agent.interfaces import SkillRefused  # noqa: E402
 from agent.planner import put_away  # noqa: E402
 from agent.results import Color, Place, Reason  # noqa: E402
 from agent.tools import BallTools  # noqa: E402
@@ -28,6 +29,9 @@ class Table:
         self.picked.append(color)
         what = self.outcomes.pop(0) if self.outcomes else "ok"
         self.camera.scene = dict(self.real)
+
+        if what == "refuse":
+            raise SkillRefused("离另一个球太近")
 
         def act():
             if what == "ok":
@@ -58,6 +62,19 @@ class PutAway(unittest.TestCase):
     def run_table(self, *outcomes, colors=(BLUE,), **options):
         self.table = Table(*outcomes)
         return put_away(self.table.tools, colors, **options)
+
+    def test_a_refused_ball_waits_until_the_others_are_gone(self):
+        r = self.run_table("refuse", "ok", "ok", colors=(PINK, BLUE))
+        self.assertTrue(r.done)
+        self.assertEqual(self.table.picked, [PINK, BLUE, PINK])
+        self.assertEqual(r.tries, {PINK: 1, BLUE: 1})
+
+    def test_asks_for_help_when_nothing_changes(self):
+        r = self.run_table("ok", "refuse", "refuse", "refuse", "refuse", colors=(BLUE, PINK))
+        self.assertIn("离另一个球太近", r.help)
+        self.assertEqual(self.table.picked, [BLUE, PINK, PINK, PINK])
+        self.assertEqual(r.confirmed, {BLUE})
+        self.assertEqual(r.calls[-2].tool, "go_home")
 
     def test_only_the_named_ball_moves(self):
         report = self.run_table()

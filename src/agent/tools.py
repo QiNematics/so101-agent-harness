@@ -8,7 +8,7 @@ import threading
 import time
 from dataclasses import dataclass
 
-from .interfaces import Action, Arm, ArmState, Camera, HardwareFault, Joints, Motion, Skill
+from .interfaces import Action, Arm, ArmState, Camera, HardwareFault, Joints, Motion, Skill, SkillRefused
 from .results import Color, Place, Reason, Scene, Status, ToolResult
 
 
@@ -18,6 +18,9 @@ class Config:
     home: Joints = (-1.5, 25.0, 7.5, 64.0, -89.5)
     home_tolerance: float = 5.0  # 度
     home_speed: float = 30.0  # 度/秒
+    # 离 home 超过 far 时，先把肩关节抬到 raise_lift 再转底座，否则手指会从侧面撞上盒边
+    far: float = 25.0
+    raise_lift: float = 15.0
     max_lag: float = 15.0  # 度；回家时目标领先实际位置超过它，就当作被顶住
     period: float = 1 / 30  # 秒，与录制的 30 fps 相同
     pick_timeout: float = 60.0  # 秒；录制时每段最长 45 秒
@@ -38,7 +41,7 @@ def _distance(a: Joints, b: Joints) -> float:
 
 
 class _HomeMotion:
-    """各关节匀速走向 home，夹爪不动。
+    """各关节匀速走向 home，夹爪不动。离得远时先抬高，再转回来。
 
     从上一个目标往前走，不从读数往前走：静摩擦会让很小的一步推不动关节，
     如果每次都从读数重新算，目标就永远领先不了，手臂会一直停在原地。
@@ -47,19 +50,25 @@ class _HomeMotion:
     def __init__(self, config: Config):
         self.config = config
         self.target: Joints | None = None
+        self.legs: list[Joints] = []  # 还没走到的路点
 
     def next(self, state: ArmState) -> Action | None:
         c = self.config
         if self.target is None:
-            self.target = state.joints
+            self.target = now = state.joints
+            self.legs = [c.home]
+            if _distance(now, c.home) > c.far and now[1] > c.raise_lift:
+                self.legs.insert(0, (now[0], c.raise_lift, *now[2:]))
         if _distance(state.joints, self.target) > c.max_lag:
             raise HardwareFault("回家时手臂跟不上目标，可能被顶住了")
-        if self.target == c.home and _distance(state.joints, c.home) <= c.home_tolerance:
-            return None
+        if self.target == self.legs[0] and _distance(state.joints, self.target) <= c.home_tolerance:
+            self.legs.pop(0)
+            if not self.legs:
+                return None
         step = c.home_speed * c.period
         self.target = tuple(
             h if abs(h - t) <= step else t + (step if h > t else -step)
-            for t, h in zip(self.target, c.home, strict=True)
+            for t, h in zip(self.target, self.legs[0], strict=True)
         )
         return Action(self.target)
 
@@ -190,6 +199,8 @@ class BallTools:
             gripped, holding = self._run(
                 lambda: self.skill.start(color), self.config.pick_timeout
             )
+        except SkillRefused as e:
+            return Status.REJECTED, Reason.NOT_PICKABLE, str(e), before
         except _Halt as h:
             return Status.FAILED, h.reason, h.detail, before
         try:
@@ -227,8 +238,16 @@ class BallTools:
         没有正常做完时，一定先让手臂停住，再抛 _Halt。
         硬件或技能出错还会锁定，因为原因不明时不该自动再动。
         """
+        started = False
         try:
-            return self._loop(start(), timeout)
+            motion = start()
+            started = True
+            return self._loop(motion, timeout)
+        except SkillRefused as e:
+            if not started:  # 还没有发送过目标：手臂没有动，不用停，也不用锁定
+                raise
+            self._latch(f"技能出错：{e!r}")
+            halt = _Halt(Reason.SKILL_ERROR, repr(e))
         except _Halt as h:
             halt = h
         except HardwareFault as e:

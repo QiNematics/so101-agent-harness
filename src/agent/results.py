@@ -39,6 +39,7 @@ class Reason(str, Enum):
     GRIPPER_NOT_EMPTY = "gripper_not_empty"
     ALREADY_IN_BOX = "already_in_box"
     BALL_NOT_SEEN = "ball_not_seen"
+    NOT_PICKABLE = "not_pickable"  # 看得到，但技能不敢抓，例如两个球靠得太近
     # 动作结束后，根据画面和夹爪判断
     NOT_GRASPED = "not_grasped"
     DROPPED = "dropped"

@@ -1,0 +1,417 @@
+"""在真机上收球：看 -> 抓 -> 检查 -> 重试，直到要收的球都在盒子里。用 run_agent.sh 启动。
+
+顺序：加载模型 -> 开相机看桌面 -> 人按 Enter -> 连接手臂并上力 -> 自动收球 -> 回起始姿势 -> 松力。
+主线程只管键盘和信号，手臂由另一个线程控制，所以任何时候都能停。
+"""
+
+import argparse
+import json
+import logging
+import os
+import select
+import signal
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from agent.interfaces import HardwareFault  # noqa: E402
+from agent.planner import Report, put_away  # noqa: E402
+from agent.results import Color, Place, Reason, Status, ToolResult  # noqa: E402
+from agent.tools import BallTools, Config  # noqa: E402
+from perception.balls import FrontCamera, analyse  # noqa: E402
+from robot.marked_act import ActEngine, MarkedAct, use_mark_code  # noqa: E402
+from robot.so101 import JOINTS, So101Arm, bgr_grabber, fresh_frames  # noqa: E402
+
+THREE_BALLS = Path.home() / "three_balls"
+NAMES = {Color.PINK: "粉球", Color.BLUE: "蓝球", Color.GREEN: "绿球"}
+WORDS = {"粉": Color.PINK, "蓝": Color.BLUE, "绿": Color.GREEN} | {c.value: c for c in Color}
+PLACES = {Place.ON_MAT: "在垫子上", Place.IN_BOX: "在盒子里", Place.UNKNOWN: "看不清"}
+TOOLS = {"observe": "看", "pick_and_place": "抓", "go_home": "回起始姿势", "stop": "停"}
+# 145 集开始时每个关节的范围，两边各放宽 5 度；与 run_marked.py 相同
+REST = {
+    "shoulder_pan": (-14, 7), "shoulder_lift": (-16, 47), "elbow_flex": (-28, 63),
+    "wrist_flex": (32, 85), "wrist_roll": (-101, -79), "gripper": (-4, 12),
+}  # fmt: skip
+
+
+class Refuse(Exception):
+    """不能开始。手臂没有动过。"""
+
+
+class Closed(Exception):
+    """终端关了，问不到人。"""
+
+
+def say(text: str) -> None:
+    try:
+        print(text, flush=True)
+    except OSError:
+        pass  # 终端已经关了，手臂仍要照常处理
+
+
+class Person:
+    """键盘和 Ctrl+C。只在主线程用。"""
+
+    def __init__(self):
+        self.interrupts, self.ended, self._buffer = 0, False, b""
+        for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            signal.signal(s, self._on_signal)
+
+    def _on_signal(self, number, _frame) -> None:
+        self.interrupts += 1
+        if number != signal.SIGINT:
+            self.ended = True
+
+    def line(self, wait: float = 0.1) -> str | None:
+        """读一行；没有就返回 None。"""
+        if self.ended:
+            time.sleep(wait)
+            return None
+        if b"\n" not in self._buffer and select.select([0], [], [], wait)[0]:
+            chunk = os.read(0, 4096)
+            self.ended = not chunk
+            self._buffer += chunk
+        if b"\n" not in self._buffer:
+            return None
+        text, self._buffer = self._buffer.split(b"\n", 1)
+        return text.decode(errors="replace").strip()
+
+    def ask(self, prompt: str) -> str:
+        """提问前先丢掉多按的键，免得它们被当成确认。Ctrl+C 返回“q”。"""
+        while self.line(0) is not None:
+            pass
+        before = self.interrupts
+        say(prompt)
+        while not self.ended:
+            if self.interrupts > before:
+                return "q"
+            if (text := self.line()) is not None:
+                return text.lower()
+        raise Closed
+
+
+class Window:
+    """用标球程序的小窗口显示图片。打不开也不影响运行，图片都在记录里。"""
+
+    def __init__(self, folder: Path, viewer: Path):
+        self.image, self.title, self.viewer = folder / "看这里.png", folder / "看这里.txt", viewer
+        self.process = None
+
+    def show(self, rgb: np.ndarray, title: str) -> None:
+        self.title.write_text(title)
+        new = self.image.with_suffix(".new.png")
+        cv2.imencode(".png", rgb[..., ::-1])[1].tofile(new)
+        os.replace(new, self.image)
+        if self.process is None:
+            self.process = subprocess.Popen(
+                [sys.executable, str(self.viewer), str(self.image), str(self.title)],
+                start_new_session=True, stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )  # fmt: skip
+
+    def close(self) -> None:
+        if self.process and self.process.poll() is None:
+            self.process.terminate()
+
+
+def build_robot():
+    from lerobot.cameras.opencv import OpenCVCameraConfig
+    from lerobot.robots.so_follower import SO101Follower, SO101FollowerConfig
+
+    def camera(variable):
+        path = Path(os.environ[variable])
+        return OpenCVCameraConfig(index_or_path=path, width=640, height=480, fps=30, fourcc="MJPG")
+
+    robot = SO101Follower(
+        SO101FollowerConfig(
+            port=os.environ["FOLLOWER_PORT"],
+            id=os.environ["FOLLOWER_ID"],
+            cameras={"wrist": camera("WRIST_CAM"), "front": camera("FRONT_CAM")},
+            max_relative_target={j: 100.0 if j == "gripper" else 15.0 for j in JOINTS},
+        )
+    )
+
+    def not_calibrated():
+        raise Refuse("手臂里的校准和校准文件不一致。没有改动校准，请先告诉 Claude。")
+
+    robot.calibrate = not_calibrated  # 这个程序绝不重新校准
+    return robot
+
+
+def open_cameras(robot) -> None:
+    for name, camera in robot.cameras.items():
+        try:
+            camera.connect()
+        except Exception as e:
+            raise Refuse(f"打不开 {name} 相机。请检查线，并关掉其他用相机的窗口。（{e}）") from e
+        camera.connect = lambda *_, **__: None  # 已经打开，robot.connect() 里不要再开一次
+
+
+def look_at_table(robot, colors: list[Color], window: Window) -> bool:
+    """看一眼桌面，告诉人看到了什么。返回有没有能抓的球。手臂没有连接。"""
+    from look import FRAMES, examine
+
+    frames = fresh_frames(robot.cameras["front"], FRAMES)
+    fresh_frames(robot.cameras["wrist"], 2)
+    seen = analyse(frames[-1][..., ::-1].copy())
+    ready, shown, lines = False, frames[-1].copy(), []
+    for color in colors:
+        place, note = seen.scene[color], ""
+        if place is not Place.IN_BOX:
+            look = examine(frames, color.value)
+            ready |= look.problem is None
+            note = f"，现在不能抓：{look.problem}" if look.problem else "，可以抓"
+        lines.append(f"  {NAMES[color]}：{PLACES[place]}{note}")
+        if color in seen.centers:
+            x, y = map(round, seen.centers[color])
+            tone = (255, 220, 0) if place is Place.ON_MAT else (255, 255, 255)
+            cv2.circle(shown, (x, y), 34, tone, 3)
+    if seen.box is not None:
+        cv2.polylines(shown, [seen.box], True, (255, 220, 0), 2)
+    say("看到：\n" + "\n".join(lines))
+    window.show(shown, "黄圈：垫子上的球；白圈：盒子里的球")
+    return ready
+
+
+class Log:
+    """每次工具调用写一行 log.jsonl，同时用中文告诉人。"""
+
+    def __init__(self, folder: Path):
+        self.file = open(folder / "log.jsonl", "a", encoding="utf-8")
+
+    def __call__(self, result: ToolResult) -> None:
+        self.write(result.to_dict())
+        text = f"[{TOOLS[result.tool]}] "
+        text += "好了" if result.status is Status.OK else f"{result.status.value}：{result.reason.value}"
+        text += f"，{result.detail}" if result.detail else ""
+        if result.scene:
+            text += "（" + "，".join(f"{NAMES[c]}{PLACES[p]}" for c, p in result.scene.items()) + "）"
+        say(f"{text}  {result.seconds:.1f} 秒")
+
+    def write(self, row: dict) -> None:
+        self.file.write(json.dumps({"time": round(time.time(), 2), **row}, ensure_ascii=False) + "\n")
+        self.file.flush()
+
+
+def summary(report: Report, colors: list[Color]) -> str:
+    lines = []
+    for c in colors:
+        text = PLACES[report.places[c]]
+        if report.places[c] is Place.UNKNOWN and c in report.confirmed:
+            text = "最后一张画面看不清，但放进去时确认过在盒子里，可能被别的球挡住了"
+        lines.append(f"  {NAMES[c]}：{text}，试了 {report.tries[c]} 次")
+    head = "三个球都收好了。" if report.done and len(colors) == 3 else "收好了。" if report.done else "结束了。"
+    return "\n".join([head, *lines, *([f"需要你处理：{report.help}"] if report.help else [])])
+
+
+def supervise(tools: BallTools, colors, tries: int, log: Log, person: Person):
+    """在另一个线程里收球，同时等人按 Enter。返回（报告，是不是被人停下的，手臂线程有没有退出）。"""
+    box: dict = {}
+
+    def work():
+        try:
+            box["report"] = put_away(tools, colors, tries, log)
+        except BaseException as e:  # 工具不该抛异常；真的抛了，也要停住并告诉人
+            box["error"] = e
+
+    worker = threading.Thread(target=work, daemon=True)
+    before = person.interrupts
+    worker.start()
+    stopped = False
+    while worker.is_alive():
+        if person.line(0.05) is None and person.interrupts == before and not person.ended:
+            continue
+        stopped = True
+        result = tools.stop()
+        log(result)
+        worker.join(timeout=5)
+        if worker.is_alive() or result.status is not Status.OK:
+            return box.get("report"), stopped, not worker.is_alive()
+        break
+    worker.join()
+    if "error" in box:
+        log(tools.stop())
+        say(f"程序出错：{box['error']!r}")
+        log.write({"error": repr(box["error"])})
+    return box.get("report"), stopped, True
+
+
+def near(pose, home, tolerance: float) -> bool:
+    return max(abs(a - b) for a, b in zip(pose, home, strict=True)) <= tolerance
+
+
+def finish(robot, arm: So101Arm, tools: BallTools, home, log: Log, person: Person) -> None:
+    """让手臂安全地松力。只有回到起始姿势，或者人说已经扶住了，才松力。"""
+    while True:
+        try:
+            if near(arm.pose(), home, tools.config.home_tolerance):
+                break
+            where = "手臂不在起始姿势，扭矩还在。"
+        except HardwareFault as e:
+            where = f"{e}。手臂可能还有力，也可能没有，请先扶住它。"
+        try:
+            answer = person.ask(
+                f"\n{where}请看一下手臂、夹爪和盒子。\n"
+                "  按 Enter：先抬高，再慢慢回起始姿势\n"
+                "  输入 松：在原处松力，手臂会落下，必须先扶住"
+            )
+        except Closed:
+            # 问不到人。原地松力会掉下来，自己动又可能撞到东西，所以留着扭矩退出
+            robot.config.disable_torque_on_disconnect = False
+            log.write({"end": "终端关闭，手臂停在原处，扭矩保持"})
+            break
+        if answer == "松":
+            break
+        if answer == "":
+            tools.unlock()
+            log(tools.go_home())
+    release(robot)
+
+
+def main(make_engine=ActEngine, make_robot=build_robot) -> int:
+    parser = argparse.ArgumentParser(description="收球 Agent（真机）")
+    parser.add_argument("colors", nargs="*", help="粉 蓝 绿，按这个顺序收；不写就是三个都收")
+    parser.add_argument("--tries", type=int, default=3, help="每个球最多试几次")
+    parser.add_argument("--checkpoint", type=int, default=40000)
+    parser.add_argument("--device", default="cuda")
+    parser.add_argument("--mark", type=Path, default=THREE_BALLS / "mark", help="标球程序的文件夹")
+    parser.add_argument("--output", type=Path, default=ROOT / "outputs/agent_runs")
+    parser.add_argument("--look", action="store_true", help="只看画面，不连接手臂")
+    args = parser.parse_args()
+    if unknown := [w for w in args.colors if w not in WORDS]:
+        parser.error(f"没有这个颜色：{'、'.join(unknown)}")
+    if args.tries < 1:
+        parser.error("--tries 至少是 1")
+    colors = list(dict.fromkeys(WORDS[w] for w in args.colors)) or list(Color)
+
+    use_mark_code(args.mark)
+    from tries import Recorder
+
+    logging.basicConfig(level=logging.WARNING)
+    folder = args.output / time.strftime("%Y%m%d_%H%M%S")
+    folder.mkdir(parents=True)
+    person, robot = Person(), make_robot()
+    window, recorder, arm, connected = Window(folder, args.mark / "viewer.py"), None, None, False
+    log = Log(folder)
+    log.write({"start": [c.value for c in colors], "tries": args.tries, "checkpoint": args.checkpoint})
+    try:
+        if not args.look:
+            say(f"正在加载模型 {args.checkpoint}…")
+            steps = f"checkpoints/{args.checkpoint:06d}/pretrained_model"
+            engine = make_engine(THREE_BALLS / "train/act_marked" / steps, robot, args.device)
+            engine.warm_up()
+        say("正在打开相机（手臂还没有连接）…")
+        open_cameras(robot)
+        while True:
+            ready = look_at_table(robot, colors, window)
+            if args.look:
+                person.ask("只看画面，手臂没有连接。看完按 Enter 结束。")
+                return 0
+            if ready:
+                answer = person.ask(
+                    f"\n要收：{'、'.join(NAMES[c] for c in colors)}，每个最多试 {args.tries} 次，中间不再询问。\n"
+                    "确认：手臂在起始姿势，周围没有手和杂物，手够得到电源开关。\n"
+                    "按 Enter：手臂上力并开始动。输入 r：重新看。输入 q：结束。\n"
+                    "运行时按 Enter 或 Ctrl+C，手臂就停在原处。"
+                )
+            else:
+                answer = person.ask("现在没有能抓的球。调整后输入 r 重新看，输入 q 结束。")
+            if answer == "q":
+                say("已经结束。手臂没有连接。")
+                return 0
+            if ready and answer == "":
+                break
+
+        say("正在连接手臂，它马上会上力…")
+        connected = True  # connect() 中途失败时，力可能已经上了，也要走断开
+        robot.connect()
+        recorder = Recorder(folder, 30)
+        arm = So101Arm(
+            robot, lambda o: recorder.add(o["front"], o["wrist"], [o[f"{j}.pos"] for j in JOINTS])
+        )
+        state = arm.read()
+        pose = dict(zip(JOINTS, arm.history[-1][1], strict=True))
+        off = [f"{j} {pose[j]:.0f}（应在 {a} 到 {b}）" for j, (a, b) in REST.items() if not a <= pose[j] <= b]
+        if off:
+            raise Refuse("手臂不在录制时的起始姿势：" + "，".join(off) + "。请摆好再来。")
+        home = state.joints  # 回到它原来自己躺着的地方，最后松力时才不会掉
+
+        def on_look(color, rgb):
+            window.show(rgb, f"正在抓{NAMES[color]}")
+            cv2.imencode(".png", rgb[..., ::-1])[1].tofile(folder / f"{time.strftime('%H%M%S')}_{color.value}.png")
+
+        front = robot.cameras["front"]
+        tools = BallTools(
+            arm,
+            FrontCamera(bgr_grabber(front)),
+            MarkedAct(arm, front, engine, home, on_look),
+            # 舵机在重力下会比目标低 4 到 6 度，所以 5 度不够
+            Config(home=home, home_tolerance=8.0),
+        )
+        report, stopped, alone = supervise(tools, colors, args.tries, log, person)
+        if not alone:
+            say("手臂的线程没有退出，不能再安全地控制它。请扶住手臂，然后断电。")
+            log.write({"end": "线程没有退出"})
+            recorder.close()
+            os._exit(2)  # 不能断开：另一个线程可能还在用串口
+        if report:
+            say("\n" + summary(report, colors))
+            log.write({"places": {c.value: p.value for c, p in report.places.items()},
+                       "tries": {c.value: n for c, n in report.tries.items()},
+                       "confirmed": [c.value for c in report.confirmed],
+                       "help": report.help, "stopped": stopped, "done": report.done})  # fmt: skip
+        finish(robot, arm, tools, home, log, person)
+        connected = False
+        return 0 if report and report.done else 1
+    except Closed:
+        return 1
+    except (Refuse, HardwareFault) as e:
+        say(f"不能开始：{e}")
+        return 1
+    finally:
+        if connected:
+            # 到这里时手臂还没有离开起始姿势，或者 finish() 自己失败了
+            leave(robot, arm, person)
+        for camera in robot.cameras.values():
+            if camera.is_connected:
+                camera.disconnect()
+        if recorder:
+            recorder.close()
+            times, now, goal = zip(*arm.history) if arm.history else ((), (), ())
+            np.savez(folder / "targets.npz", time=times, joints=now, targets=goal)
+            say(f"记录在：{folder}")
+        window.close()
+
+
+def leave(robot, arm, person: Person) -> None:
+    """异常路径上的断开。没有动过就直接松力，动过就先让人扶住。"""
+    if not robot.bus.is_connected:
+        return
+    if arm is not None and arm.target is not None:
+        try:
+            person.ask("程序出错，手臂停在原处。请扶住手臂，然后按 Enter 松力。")
+        except Closed:
+            robot.config.disable_torque_on_disconnect = False
+    release(robot)
+
+
+def release(robot) -> None:
+    """松力并关串口。相机由 main() 关。"""
+    off = robot.config.disable_torque_on_disconnect
+    try:
+        robot.bus.disconnect(off)
+        say("手臂已经松力并断开。" if off else "手臂停在原处，还有力。先扶住它再断电。")
+    except Exception as e:
+        say(f"松力的指令没有发出去，手臂可能还有力。扶住它再断电。（{e}）")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# 收球 Agent，真机。手臂会动，手要够得到电源开关。
+# 用法：bash scripts/run_agent.sh [粉 蓝 绿] [--tries 3] [--checkpoint 40000]
+#       bash scripts/run_agent.sh --look     只看画面，不连接手臂
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+source "${ARM_ENV:-$HOME/three_balls/env.sh}"
+export PATH="$HOME/miniforge3/envs/lerobot071/bin:$PATH" HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
+exec python "${ENTRY:-$HERE/run_agent.py}" "$@"
