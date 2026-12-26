@@ -1,0 +1,694 @@
+{
+ "seed": 20261227,
+ "check_after": 5,
+ "areas": [
+  {
+   "name": "右下角",
+   "x": [
+    24.0,
+    34.5
+   ],
+   "y": [
+    -1.0,
+    4.5
+   ],
+   "episodes": 12,
+   "holdout": 3
+  },
+  {
+   "name": "右下角左边",
+   "x": [
+    24.0,
+    34.5
+   ],
+   "y": [
+    4.5,
+    8.5
+   ],
+   "episodes": 18,
+   "holdout": 3
+  }
+ ],
+ "episodes": [
+  {
+   "layout": 1,
+   "balls_cm": {
+    "pink": [
+     33.5,
+     6.75
+    ],
+    "blue": [
+     39.5,
+     11.5
+    ],
+    "green": [
+     25.75,
+     9.75
+    ]
+   },
+   "color": "pink",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角左边"
+  },
+  {
+   "layout": 2,
+   "balls_cm": {
+    "pink": [
+     30.75,
+     5.0
+    ],
+    "blue": [
+     40.25,
+     11.25
+    ],
+    "green": [
+     27.25,
+     11.0
+    ]
+   },
+   "color": "pink",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角左边"
+  },
+  {
+   "layout": 3,
+   "balls_cm": {
+    "pink": [
+     28.75,
+     10.0
+    ],
+    "blue": [
+     33.75,
+     5.0
+    ],
+    "green": [
+     41.0,
+     6.0
+    ]
+   },
+   "color": "blue",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角左边"
+  },
+  {
+   "layout": 4,
+   "balls_cm": {
+    "pink": [
+     32.0,
+     2.75
+    ],
+    "blue": [
+     28.0,
+     7.25
+    ],
+    "green": [
+     35.0,
+     10.25
+    ]
+   },
+   "color": "blue",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角左边"
+  },
+  {
+   "layout": 4,
+   "balls_cm": {
+    "pink": [
+     32.0,
+     2.75
+    ],
+    "blue": [
+     28.0,
+     7.25
+    ],
+    "green": [
+     35.0,
+     10.25
+    ]
+   },
+   "color": "pink",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角"
+  },
+  {
+   "layout": 5,
+   "balls_cm": {
+    "pink": [
+     34.0,
+     1.75
+    ],
+    "blue": [
+     33.75,
+     7.75
+    ],
+    "green": [
+     41.75,
+     5.75
+    ]
+   },
+   "color": "blue",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角左边"
+  },
+  {
+   "layout": 5,
+   "balls_cm": {
+    "pink": [
+     34.0,
+     1.75
+    ],
+    "blue": [
+     33.75,
+     7.75
+    ],
+    "green": [
+     41.75,
+     5.75
+    ]
+   },
+   "color": "pink",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角"
+  },
+  {
+   "layout": 6,
+   "balls_cm": {
+    "pink": [
+     41.0,
+     4.75
+    ],
+    "blue": [
+     28.5,
+     10.25
+    ],
+    "green": [
+     31.0,
+     2.75
+    ]
+   },
+   "color": "green",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角"
+  },
+  {
+   "layout": 7,
+   "balls_cm": {
+    "pink": [
+     25.5,
+     11.25
+    ],
+    "blue": [
+     39.0,
+     7.0
+    ],
+    "green": [
+     33.0,
+     5.75
+    ]
+   },
+   "color": "green",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角左边"
+  },
+  {
+   "layout": 8,
+   "balls_cm": {
+    "pink": [
+     37.25,
+     9.0
+    ],
+    "blue": [
+     32.0,
+     1.5
+    ],
+    "green": [
+     30.25,
+     8.25
+    ]
+   },
+   "color": "blue",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角"
+  },
+  {
+   "layout": 8,
+   "balls_cm": {
+    "pink": [
+     37.25,
+     9.0
+    ],
+    "blue": [
+     32.0,
+     1.5
+    ],
+    "green": [
+     30.25,
+     8.25
+    ]
+   },
+   "color": "green",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角左边"
+  },
+  {
+   "layout": 9,
+   "balls_cm": {
+    "pink": [
+     37.5,
+     5.75
+    ],
+    "blue": [
+     31.5,
+     8.0
+    ],
+    "green": [
+     32.75,
+     0.75
+    ]
+   },
+   "color": "blue",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角左边"
+  },
+  {
+   "layout": 9,
+   "balls_cm": {
+    "pink": [
+     37.5,
+     5.75
+    ],
+    "blue": [
+     31.5,
+     8.0
+    ],
+    "green": [
+     32.75,
+     0.75
+    ]
+   },
+   "color": "green",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角"
+  },
+  {
+   "layout": 10,
+   "balls_cm": {
+    "pink": [
+     32.5,
+     4.25
+    ],
+    "blue": [
+     41.5,
+     5.5
+    ],
+    "green": [
+     27.0,
+     8.25
+    ]
+   },
+   "color": "green",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角左边"
+  },
+  {
+   "layout": 10,
+   "balls_cm": {
+    "pink": [
+     32.5,
+     4.25
+    ],
+    "blue": [
+     41.5,
+     5.5
+    ],
+    "green": [
+     27.0,
+     8.25
+    ]
+   },
+   "color": "pink",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角"
+  },
+  {
+   "layout": 11,
+   "balls_cm": {
+    "pink": [
+     41.5,
+     6.25
+    ],
+    "blue": [
+     38.0,
+     12.5
+    ],
+    "green": [
+     30.25,
+     6.25
+    ]
+   },
+   "color": "green",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角左边"
+  },
+  {
+   "layout": 12,
+   "balls_cm": {
+    "pink": [
+     32.75,
+     7.75
+    ],
+    "blue": [
+     33.5,
+     1.25
+    ],
+    "green": [
+     40.0,
+     7.75
+    ]
+   },
+   "color": "pink",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角左边"
+  },
+  {
+   "layout": 12,
+   "balls_cm": {
+    "pink": [
+     32.75,
+     7.75
+    ],
+    "blue": [
+     33.5,
+     1.25
+    ],
+    "green": [
+     40.0,
+     7.75
+    ]
+   },
+   "color": "blue",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角"
+  },
+  {
+   "layout": 13,
+   "balls_cm": {
+    "pink": [
+     40.5,
+     12.75
+    ],
+    "blue": [
+     31.75,
+     5.5
+    ],
+    "green": [
+     39.25,
+     3.75
+    ]
+   },
+   "color": "blue",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角左边"
+  },
+  {
+   "layout": 14,
+   "balls_cm": {
+    "pink": [
+     34.25,
+     6.5
+    ],
+    "blue": [
+     28.25,
+     9.5
+    ],
+    "green": [
+     31.0,
+     1.25
+    ]
+   },
+   "color": "pink",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角左边"
+  },
+  {
+   "layout": 15,
+   "balls_cm": {
+    "pink": [
+     29.25,
+     8.25
+    ],
+    "blue": [
+     39.75,
+     8.75
+    ],
+    "green": [
+     30.75,
+     1.75
+    ]
+   },
+   "color": "pink",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角左边"
+  },
+  {
+   "layout": 15,
+   "balls_cm": {
+    "pink": [
+     29.25,
+     8.25
+    ],
+    "blue": [
+     39.75,
+     8.75
+    ],
+    "green": [
+     30.75,
+     1.75
+    ]
+   },
+   "color": "green",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角"
+  },
+  {
+   "layout": 16,
+   "balls_cm": {
+    "pink": [
+     37.5,
+     9.75
+    ],
+    "blue": [
+     31.75,
+     0.75
+    ],
+    "green": [
+     32.0,
+     7.0
+    ]
+   },
+   "color": "green",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角左边"
+  },
+  {
+   "layout": 16,
+   "balls_cm": {
+    "pink": [
+     37.5,
+     9.75
+    ],
+    "blue": [
+     31.75,
+     0.75
+    ],
+    "green": [
+     32.0,
+     7.0
+    ]
+   },
+   "color": "blue",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": false,
+   "area": "右下角"
+  },
+  {
+   "layout": 17,
+   "balls_cm": {
+    "pink": [
+     27.0,
+     7.0
+    ],
+    "blue": [
+     40.0,
+     11.5
+    ],
+    "green": [
+     33.25,
+     3.25
+    ]
+   },
+   "color": "pink",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": true,
+   "area": "右下角左边"
+  },
+  {
+   "layout": 17,
+   "balls_cm": {
+    "pink": [
+     27.0,
+     7.0
+    ],
+    "blue": [
+     40.0,
+     11.5
+    ],
+    "green": [
+     33.25,
+     3.25
+    ]
+   },
+   "color": "green",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": true,
+   "area": "右下角"
+  },
+  {
+   "layout": 18,
+   "balls_cm": {
+    "pink": [
+     33.0,
+     10.25
+    ],
+    "blue": [
+     34.25,
+     3.25
+    ],
+    "green": [
+     28.5,
+     5.75
+    ]
+   },
+   "color": "green",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": true,
+   "area": "右下角左边"
+  },
+  {
+   "layout": 18,
+   "balls_cm": {
+    "pink": [
+     33.0,
+     10.25
+    ],
+    "blue": [
+     34.25,
+     3.25
+    ],
+    "green": [
+     28.5,
+     5.75
+    ]
+   },
+   "color": "blue",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": true,
+   "area": "右下角"
+  },
+  {
+   "layout": 19,
+   "balls_cm": {
+    "pink": [
+     32.75,
+     2.0
+    ],
+    "blue": [
+     29.0,
+     6.75
+    ],
+    "green": [
+     38.0,
+     9.5
+    ]
+   },
+   "color": "blue",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": true,
+   "area": "右下角左边"
+  },
+  {
+   "layout": 19,
+   "balls_cm": {
+    "pink": [
+     32.75,
+     2.0
+    ],
+    "blue": [
+     29.0,
+     6.75
+    ],
+    "green": [
+     38.0,
+     9.5
+    ]
+   },
+   "color": "pink",
+   "start": "rest",
+   "miss_cm": null,
+   "holdout": true,
+   "area": "右下角"
+  }
+ ]
+}

@@ -1,0 +1,1157 @@
+{
+ "seed": 20261227,
+ "pairs": [
+  {
+   "place": 15,
+   "where": "别处",
+   "color": "pink",
+   "balls_cm": {
+    "pink": [
+     37.0,
+     12.25
+    ],
+    "blue": [
+     28.0,
+     10.25
+    ],
+    "green": [
+     35.0,
+     5.0
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 1
+  },
+  {
+   "place": 5,
+   "where": "补录范围里",
+   "color": "pink",
+   "balls_cm": {
+    "pink": [
+     33.5,
+     0.5
+    ],
+    "blue": [
+     34.5,
+     6.75
+    ],
+    "green": [
+     26.0,
+     12.25
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 2
+  },
+  {
+   "place": 13,
+   "where": "别处",
+   "color": "blue",
+   "balls_cm": {
+    "pink": [
+     36.75,
+     2.5
+    ],
+    "blue": [
+     28.5,
+     10.0
+    ],
+    "green": [
+     36.25,
+     10.0
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 3
+  },
+  {
+   "place": 16,
+   "where": "别处",
+   "color": "blue",
+   "balls_cm": {
+    "pink": [
+     27.25,
+     11.0
+    ],
+    "blue": [
+     34.5,
+     1.25
+    ],
+    "green": [
+     39.75,
+     9.0
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 4
+  },
+  {
+   "place": 16,
+   "where": "别处",
+   "color": "green",
+   "balls_cm": {
+    "pink": [
+     31.5,
+     9.75
+    ],
+    "blue": [
+     41.25,
+     10.25
+    ],
+    "green": [
+     34.5,
+     1.25
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 5
+  },
+  {
+   "place": 2,
+   "where": "补录范围里",
+   "color": "blue",
+   "balls_cm": {
+    "pink": [
+     34.0,
+     9.5
+    ],
+    "blue": [
+     26.25,
+     8.25
+    ],
+    "green": [
+     41.0,
+     7.0
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 6
+  },
+  {
+   "place": 15,
+   "where": "别处",
+   "color": "green",
+   "balls_cm": {
+    "pink": [
+     38.25,
+     5.0
+    ],
+    "blue": [
+     31.5,
+     9.25
+    ],
+    "green": [
+     37.0,
+     12.25
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 7
+  },
+  {
+   "place": 8,
+   "where": "补录范围里",
+   "color": "green",
+   "balls_cm": {
+    "pink": [
+     37.25,
+     2.0
+    ],
+    "blue": [
+     27.0,
+     10.25
+    ],
+    "green": [
+     31.25,
+     1.25
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 8
+  },
+  {
+   "place": 2,
+   "where": "补录范围里",
+   "color": "green",
+   "balls_cm": {
+    "pink": [
+     41.0,
+     12.25
+    ],
+    "blue": [
+     35.75,
+     8.5
+    ],
+    "green": [
+     26.25,
+     8.25
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 9
+  },
+  {
+   "place": 10,
+   "where": "补录范围里",
+   "color": "pink",
+   "balls_cm": {
+    "pink": [
+     28.25,
+     8.25
+    ],
+    "blue": [
+     31.25,
+     2.5
+    ],
+    "green": [
+     37.75,
+     8.25
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 10
+  },
+  {
+   "place": 4,
+   "where": "补录范围里",
+   "color": "pink",
+   "balls_cm": {
+    "pink": [
+     30.25,
+     7.5
+    ],
+    "blue": [
+     32.5,
+     1.75
+    ],
+    "green": [
+     38.5,
+     6.25
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 11
+  },
+  {
+   "place": 6,
+   "where": "补录范围里",
+   "color": "pink",
+   "balls_cm": {
+    "pink": [
+     32.5,
+     6.25
+    ],
+    "blue": [
+     39.0,
+     4.5
+    ],
+    "green": [
+     24.25,
+     11.25
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 12
+  },
+  {
+   "place": 8,
+   "where": "补录范围里",
+   "color": "blue",
+   "balls_cm": {
+    "pink": [
+     26.5,
+     10.75
+    ],
+    "blue": [
+     31.25,
+     1.25
+    ],
+    "green": [
+     36.75,
+     5.0
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 13
+  },
+  {
+   "place": 12,
+   "where": "补录范围里",
+   "color": "green",
+   "balls_cm": {
+    "pink": [
+     39.5,
+     12.5
+    ],
+    "blue": [
+     38.75,
+     6.5
+    ],
+    "green": [
+     32.25,
+     8.25
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 14
+  },
+  {
+   "place": 14,
+   "where": "别处",
+   "color": "pink",
+   "balls_cm": {
+    "pink": [
+     41.25,
+     5.0
+    ],
+    "blue": [
+     26.0,
+     8.75
+    ],
+    "green": [
+     34.5,
+     5.0
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 15
+  },
+  {
+   "place": 16,
+   "where": "别处",
+   "color": "pink",
+   "balls_cm": {
+    "pink": [
+     34.5,
+     1.25
+    ],
+    "blue": [
+     39.0,
+     5.25
+    ],
+    "green": [
+     29.0,
+     10.25
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 16
+  },
+  {
+   "place": 6,
+   "where": "补录范围里",
+   "color": "green",
+   "balls_cm": {
+    "pink": [
+     40.5,
+     7.5
+    ],
+    "blue": [
+     25.0,
+     10.5
+    ],
+    "green": [
+     32.5,
+     6.25
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 17
+  },
+  {
+   "place": 7,
+   "where": "补录范围里",
+   "color": "blue",
+   "balls_cm": {
+    "pink": [
+     36.75,
+     8.25
+    ],
+    "blue": [
+     28.0,
+     6.25
+    ],
+    "green": [
+     36.0,
+     1.5
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 18
+  },
+  {
+   "place": 14,
+   "where": "别处",
+   "color": "blue",
+   "balls_cm": {
+    "pink": [
+     36.0,
+     11.75
+    ],
+    "blue": [
+     41.25,
+     5.0
+    ],
+    "green": [
+     26.25,
+     9.0
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 19
+  },
+  {
+   "place": 11,
+   "where": "补录范围里",
+   "color": "pink",
+   "balls_cm": {
+    "pink": [
+     34.0,
+     2.5
+    ],
+    "blue": [
+     38.75,
+     12.25
+    ],
+    "green": [
+     25.0,
+     11.0
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 20
+  },
+  {
+   "place": 9,
+   "where": "补录范围里",
+   "color": "pink",
+   "balls_cm": {
+    "pink": [
+     34.25,
+     4.5
+    ],
+    "blue": [
+     28.25,
+     10.5
+    ],
+    "green": [
+     38.75,
+     9.5
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 21
+  },
+  {
+   "place": 15,
+   "where": "别处",
+   "color": "blue",
+   "balls_cm": {
+    "pink": [
+     31.25,
+     2.75
+    ],
+    "blue": [
+     37.0,
+     12.25
+    ],
+    "green": [
+     40.5,
+     4.0
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 22
+  },
+  {
+   "place": 3,
+   "where": "补录范围里",
+   "color": "green",
+   "balls_cm": {
+    "pink": [
+     26.5,
+     10.75
+    ],
+    "blue": [
+     41.75,
+     7.25
+    ],
+    "green": [
+     34.25,
+     8.25
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 23
+  },
+  {
+   "place": 7,
+   "where": "补录范围里",
+   "color": "pink",
+   "balls_cm": {
+    "pink": [
+     28.0,
+     6.25
+    ],
+    "blue": [
+     41.0,
+     8.25
+    ],
+    "green": [
+     33.0,
+     2.5
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 24
+  },
+  {
+   "place": 5,
+   "where": "补录范围里",
+   "color": "green",
+   "balls_cm": {
+    "pink": [
+     28.75,
+     10.5
+    ],
+    "blue": [
+     39.25,
+     4.0
+    ],
+    "green": [
+     33.5,
+     0.5
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 25
+  },
+  {
+   "place": 14,
+   "where": "别处",
+   "color": "green",
+   "balls_cm": {
+    "pink": [
+     27.25,
+     8.25
+    ],
+    "blue": [
+     35.75,
+     1.75
+    ],
+    "green": [
+     41.25,
+     5.0
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 26
+  },
+  {
+   "place": 6,
+   "where": "补录范围里",
+   "color": "blue",
+   "balls_cm": {
+    "pink": [
+     25.75,
+     11.0
+    ],
+    "blue": [
+     32.5,
+     6.25
+    ],
+    "green": [
+     41.0,
+     7.0
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 27
+  },
+  {
+   "place": 10,
+   "where": "补录范围里",
+   "color": "green",
+   "balls_cm": {
+    "pink": [
+     39.5,
+     4.0
+    ],
+    "blue": [
+     41.0,
+     10.25
+    ],
+    "green": [
+     28.25,
+     8.25
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 28
+  },
+  {
+   "place": 12,
+   "where": "补录范围里",
+   "color": "pink",
+   "balls_cm": {
+    "pink": [
+     32.25,
+     8.25
+    ],
+    "blue": [
+     34.25,
+     2.5
+    ],
+    "green": [
+     40.0,
+     8.25
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 29
+  },
+  {
+   "place": 11,
+   "where": "补录范围里",
+   "color": "green",
+   "balls_cm": {
+    "pink": [
+     31.25,
+     10.25
+    ],
+    "blue": [
+     38.5,
+     10.25
+    ],
+    "green": [
+     34.0,
+     2.5
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 30
+  },
+  {
+   "place": 9,
+   "where": "补录范围里",
+   "color": "green",
+   "balls_cm": {
+    "pink": [
+     32.0,
+     10.75
+    ],
+    "blue": [
+     38.75,
+     9.0
+    ],
+    "green": [
+     34.25,
+     4.5
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 31
+  },
+  {
+   "place": 2,
+   "where": "补录范围里",
+   "color": "pink",
+   "balls_cm": {
+    "pink": [
+     26.25,
+     8.25
+    ],
+    "blue": [
+     37.0,
+     2.25
+    ],
+    "green": [
+     32.5,
+     10.0
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 32
+  },
+  {
+   "place": 3,
+   "where": "补录范围里",
+   "color": "blue",
+   "balls_cm": {
+    "pink": [
+     32.0,
+     1.75
+    ],
+    "blue": [
+     34.25,
+     8.25
+    ],
+    "green": [
+     25.75,
+     11.75
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 33
+  },
+  {
+   "place": 4,
+   "where": "补录范围里",
+   "color": "blue",
+   "balls_cm": {
+    "pink": [
+     35.25,
+     1.25
+    ],
+    "blue": [
+     30.25,
+     7.5
+    ],
+    "green": [
+     41.5,
+     8.75
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 34
+  },
+  {
+   "place": 12,
+   "where": "补录范围里",
+   "color": "blue",
+   "balls_cm": {
+    "pink": [
+     39.25,
+     12.25
+    ],
+    "blue": [
+     32.25,
+     8.25
+    ],
+    "green": [
+     35.0,
+     1.75
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 35
+  },
+  {
+   "place": 11,
+   "where": "补录范围里",
+   "color": "blue",
+   "balls_cm": {
+    "pink": [
+     40.75,
+     10.75
+    ],
+    "blue": [
+     34.0,
+     2.5
+    ],
+    "green": [
+     41.0,
+     4.75
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 36
+  },
+  {
+   "place": 1,
+   "where": "补录范围里",
+   "color": "green",
+   "balls_cm": {
+    "pink": [
+     27.25,
+     7.25
+    ],
+    "blue": [
+     39.0,
+     5.5
+    ],
+    "green": [
+     32.25,
+     3.5
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 37
+  },
+  {
+   "place": 7,
+   "where": "补录范围里",
+   "color": "green",
+   "balls_cm": {
+    "pink": [
+     34.75,
+     11.0
+    ],
+    "blue": [
+     34.5,
+     1.5
+    ],
+    "green": [
+     28.0,
+     6.25
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 38
+  },
+  {
+   "place": 1,
+   "where": "补录范围里",
+   "color": "pink",
+   "balls_cm": {
+    "pink": [
+     32.25,
+     3.5
+    ],
+    "blue": [
+     25.25,
+     12.0
+    ],
+    "green": [
+     40.5,
+     5.5
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 39
+  },
+  {
+   "place": 13,
+   "where": "别处",
+   "color": "pink",
+   "balls_cm": {
+    "pink": [
+     28.5,
+     10.0
+    ],
+    "blue": [
+     41.25,
+     9.75
+    ],
+    "green": [
+     35.25,
+     3.25
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 40
+  },
+  {
+   "place": 8,
+   "where": "补录范围里",
+   "color": "pink",
+   "balls_cm": {
+    "pink": [
+     31.25,
+     1.25
+    ],
+    "blue": [
+     35.0,
+     11.0
+    ],
+    "green": [
+     27.5,
+     8.25
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 41
+  },
+  {
+   "place": 10,
+   "where": "补录范围里",
+   "color": "blue",
+   "balls_cm": {
+    "pink": [
+     39.0,
+     5.75
+    ],
+    "blue": [
+     28.25,
+     8.25
+    ],
+    "green": [
+     33.5,
+     2.25
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 42
+  },
+  {
+   "place": 1,
+   "where": "补录范围里",
+   "color": "blue",
+   "balls_cm": {
+    "pink": [
+     41.75,
+     5.75
+    ],
+    "blue": [
+     32.25,
+     3.5
+    ],
+    "green": [
+     26.25,
+     9.25
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 43
+  },
+  {
+   "place": 4,
+   "where": "补录范围里",
+   "color": "green",
+   "balls_cm": {
+    "pink": [
+     41.0,
+     11.75
+    ],
+    "blue": [
+     33.75,
+     2.25
+    ],
+    "green": [
+     30.25,
+     7.5
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 44
+  },
+  {
+   "place": 3,
+   "where": "补录范围里",
+   "color": "pink",
+   "balls_cm": {
+    "pink": [
+     34.25,
+     8.25
+    ],
+    "blue": [
+     40.25,
+     12.5
+    ],
+    "green": [
+     39.5,
+     4.0
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 45
+  },
+  {
+   "place": 5,
+   "where": "补录范围里",
+   "color": "blue",
+   "balls_cm": {
+    "pink": [
+     40.0,
+     3.75
+    ],
+    "blue": [
+     33.5,
+     0.5
+    ],
+    "green": [
+     35.5,
+     10.25
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 46
+  },
+  {
+   "place": 9,
+   "where": "补录范围里",
+   "color": "blue",
+   "balls_cm": {
+    "pink": [
+     36.75,
+     10.5
+    ],
+    "blue": [
+     34.25,
+     4.5
+    ],
+    "green": [
+     30.75,
+     10.25
+    ]
+   },
+   "order": [
+    "new",
+    "old"
+   ],
+   "pair": 47
+  },
+  {
+   "place": 13,
+   "where": "别处",
+   "color": "green",
+   "balls_cm": {
+    "pink": [
+     38.75,
+     8.75
+    ],
+    "blue": [
+     32.0,
+     1.75
+    ],
+    "green": [
+     28.5,
+     10.0
+    ]
+   },
+   "order": [
+    "old",
+    "new"
+   ],
+   "pair": 48
+  }
+ ]
+}
