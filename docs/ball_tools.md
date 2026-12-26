@@ -55,8 +55,22 @@ The wrist-camera check from `~/three_balls` now sits between the model and the a
 
 **First run on the arm** (2026-12-26 15:52, blue ball only, pink already in the box, step mode): in the box on the first try, 44.5 s. The model stopped with the ball outside the fingers; the check went over the ball and grasped it. No retry was needed.
 
-**Three balls with the check** (15:55, step mode): all three in the box on the first try, 99 s. The check moved the hand in two small steps for blue and let pink and green close at once. The test option `--miss-first` closes above the ball on purpose (off by default). In one run on the arm (16:04) the agent recognised the empty closing, went home, drew a new ring and grasped the ball on the second try. A miss that was not on purpose, or one that moves the ball, has not happened with the agent yet. These are single successes, not a success rate.
+**Three balls with the check** (15:55, step mode): all three in the box on the first try, 99 s. The check moved the hand in two small steps for blue and let pink and green close at once. The test option `--miss-first` closes above the ball on purpose (off by default). In one run on the arm (16:04) the agent recognised the empty closing, went home, drew a new ring and grasped the ball on the second try. Two misses that were not on purpose came up in the success-rate test; both balls were grasped on the second try. These are single successes, not a success rate.
 
 ## Success-rate test
 
-Ten rounds of three balls, a new layout each round, no step mode: `scripts/run_round_test.sh`, code in `scripts/evaluation/round_test/`. The definitions were fixed before the first round (`rules.py`): balls put away after a retry count; asking for help, a lost camera or a helping hand is a failure; a round disturbed from outside (someone bumps the table, a power cut) is repeated and stays on record, even if it had succeeded. Code, model, layouts and definitions are hashed at the freeze and checked before every round. Not run on the arm yet.
+Ten rounds of three balls, a new layout each round, no step mode: `scripts/run_round_test.sh`, code in `scripts/evaluation/round_test/`. The definitions were fixed before the first round (`rules.py`): balls put away after a retry count; asking for help, a lost camera or a helping hand is a failure; a round disturbed from outside (someone bumps the table, a power cut) is repeated and stays on record, even if it had succeeded. Code, model, layouts and definitions are hashed at the freeze and checked before every round.
+
+**Result (2026-12-26, commit 7215101; rows in `docs/experiments/round_test/2026-12-26.csv`)**
+
+| | Result | 95% interval (Wilson) |
+|---|---|---|
+| Rounds with all three balls put away | 9/10 | 60% to 98% |
+| Balls put away | 29/30 | 83% to 99% |
+| Balls put away on the first try | 27/30 | 74% to 97% |
+
+Retries saved two balls; without them at most 7 of 10 rounds would have succeeded. One stop to ask for help, no repeated rounds, no camera loss. The check moved the hand before 8 of 31 closings (7 held). A round took 100 s on average.
+
+- **The failure** (round 7, green, middle distance): the policy stopped about 2 cm off, with a finger resting on the ball. The ball was visible, but the finger covered part of it, the remaining shape was not round enough for the detector (0.56 to 0.59, limit 0.62), and the agent stopped and asked. The gripper never closed.
+- **The two empty closings** had the ball deepest between the fingers of all 31 (x about 509 px; the check allows up to 517). Found after the fact, so it needs checking on older recordings before any change.
+- **Limits:** the round is the unit. Balls within a round share light, camera and run, so the per-ball interval is too narrow. Balls were at least 6 cm apart, inside the recorded area, on one table with one light. There was no comparison arm. After any code change the result no longer describes the new version.
