@@ -80,8 +80,9 @@ def freeze() -> None:
     if FREEZE.exists():
         raise SystemExit("已经冻结过了。")
     check_rules()
-    if git("status", "--porcelain", "--", "src", "scripts"):
-        raise SystemExit("src 或 scripts 里还有没提交的改动。先提交，再冻结。")
+    files = [str(Path.home() / p) for p in prints() if (Path.home() / p).is_relative_to(ROOT)]
+    if git("status", "--porcelain", "--", "src", *files):
+        raise SystemExit("要冻结的文件里还有没提交的改动。先提交，再冻结。")
     FREEZE.write_text(json.dumps({"commit": git("rev-parse", "HEAD"), "sha256": prints()}, indent=1, ensure_ascii=False) + "\n")
     print("冻结好了。从现在起，程序、模型、计划和定义都不能再改。")
 

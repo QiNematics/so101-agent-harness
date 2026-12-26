@@ -395,3 +395,5 @@ scripts/test_without_hardware.sh -p "sim_run*.py"
 **留给 Qi 写的一小块：** `scripts/evaluation/closings/my_count.py`，自己数出上面这张表。
 
 **重测的准备（第 2 次测试）：** 摆法在 `plan_2.json`，规则不变，成绩存在 `outputs/round_test_2`，和第 1 次分开。能用的地方不大，所以这次的摆法和以前的三个球平均至少差 1.7 厘米（第 1 次是 2 厘米）；单个球可能离以前的某个位置只有 0.4 厘米。先用 `run_round_test.sh 第7轮` 单独试上次失败的绿球，没问题再冻结。看第 1 次的成绩：`ROUND_TEST=1 bash scripts/run_round_test.sh 统计`。
+
+**第 2 次测试前相机被轻轻调过。** Qi 在 2026-12-26 晚上、第 2 次测试之前调了固定相机，而且程序也改过，所以两次成绩分开报告，不能合并成 20 轮。第一轮之前会重新记录相机和盒子的位置。附加记录：`scripts/evaluation/round_test/pressed.py` 数手指压在球上（偏 1 厘米以上）几次、检查救回来几次，不影响成败。第 1 次测试是 3 次，救回 2 次。

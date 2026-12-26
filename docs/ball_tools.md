@@ -83,3 +83,5 @@ The 9/10 belongs to the tag `round-test-2026-12-26`. Two changes since, from rec
 - **A ball deep between the fingers is corrected first** (x above 505 px, was 517). Above 505 the grasp held 2 of 5 times, between 490 and 505 it held 24 of 25. The hint came from the test itself and five cases are few, so the evidence is weak.
 
 **Second test, prepared, not frozen:** new layouts in `plan_2.json`, same rules, results kept apart in `outputs/round_test_2`. Free space is getting short, so layouts differ from all earlier ones by at least 1.7 cm per ball on average (2 cm in the first test). `run_round_test.sh 第7轮` first repeats only the ball that failed, step by step.
+
+**The front camera was adjusted slightly before the second test** (2026-12-26, evening) and the program changed too, so the two results are reported apart and must not be pooled into 20 rounds. `pressed.py` additionally counts how often a finger lay on the ball (more than 1 cm off) and how often the check saved it: 3 and 2 in the first test. It does not affect success or failure.

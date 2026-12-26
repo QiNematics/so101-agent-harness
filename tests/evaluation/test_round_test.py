@@ -35,7 +35,6 @@ class Plan(unittest.TestCase):
         count = Counter((c, g) for v in ROUNDS.values() for c, g in v["region"].items())
         self.assertEqual(set(count.values()), {3, 4})
 
-
     def test_not_the_layouts_of_the_first_test(self):
         first = json.loads((HERE / "plan.json").read_text())["layouts"]
         old = np.array([list(v["balls_cm"].values()) for v in first.values()])
@@ -97,6 +96,23 @@ class Log(unittest.TestCase):
         self.assertFalse(seen["finished"])
         self.assertEqual(seen["tries"], {"pink": 1, "blue": 0, "green": 0})
         self.assertEqual(seen["places"]["pink"], "in_box")
+
+
+class Pressed(unittest.TestCase):
+    def test_one_pressed_and_saved(self):
+        import pressed
+        from robot.grasp_check.guard import LINK
+
+        joints, usual = [-9.8, 55.7, -51.2, 74.4, -87.9, 22.3], LINK["target_px"]
+        plan = {"check": "closing planned", "time": 0, "joints": joints}
+        pick = {"tool": "pick_and_place", "status": "ok"}
+        lines = [plan | {"spot": usual}, pick, plan | {"spot": [usual[0], usual[1] + 85]}, {"check": "UP"}, plan | {"spot": usual}, pick,
+                 plan | {"spot": None}, pick | {"status": "failed"}]  # fmt: skip
+        pink, blue, green = pressed.tries(lines)
+        self.assertLess(abs(pink["off"]), 0.01)
+        self.assertGreater(blue["off"], pressed.PRESSED_CM)
+        self.assertTrue(blue["moved"] and blue["ok"] and not pink["moved"])
+        self.assertEqual((green["color"], green["off"], green["ok"]), ("green", None, False))
 
 
 class Frozen(unittest.TestCase):
