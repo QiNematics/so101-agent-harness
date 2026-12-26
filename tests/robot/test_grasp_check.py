@@ -84,6 +84,26 @@ class Agent(unittest.TestCase):
         self.assertIn("OVER", self.names())
         self.assertEqual(self.world.closings, ["held"])
 
+    def test_a_finger_on_the_ball(self):
+        """成功率测试第 7 轮：手指压在球上，盖住一部分。以前认不出，停下叫人；现在走球上方，夹住。"""
+        from tests.robot.world import offset_seen_at
+
+        place = [offset_seen_at((450, 300))]
+        self.assertTrue(self.run_agent(offsets=place, finger=True).done, (self.report, self.texts))
+        self.assertIn("OVER", self.names())
+        self.assertEqual((self.world.closings, self.report.tries[Color.BLUE]), (["held"], 1))
+        with mock.patch.object(marked_act, "OPEN", 99):  # 以前的认法
+            self.run_agent(offsets=place, finger=True)
+        self.assertEqual(self.picks[-1].reason, Reason.CHECK_STOPPED, self.texts)
+
+    def test_a_ball_too_deep_between_the_fingers(self):
+        from tests.robot.world import offset_seen_at
+
+        for x, moves in ((495, False), (511, True)):
+            with self.subTest(x):
+                self.assertTrue(self.run_agent(offsets=[offset_seen_at((x, 222))]).done, (self.report, self.texts))
+                self.assertEqual("MOVE" in self.names(), moves)
+
     def test_a_really_empty_closing_starts_again_with_a_new_look(self):
         """夹空，球还滚开了一点。Agent 只重试一次，由规划器决定；模型每次都看不到盒子里的粉球。"""
         looks = []

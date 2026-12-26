@@ -20,12 +20,16 @@ from .grasp_check.guard import Guard
 # 没有检查的 74 次录像里，22 次夹空全部认得出；但 52 次夹住的有 5 次会被当成夹空，其中 3 次只差几个像素。
 # 两种错的代价不同：把夹住当夹空，会松手把球放掉；把夹空当夹住，最后前方相机还会发现。所以放宽。
 GRIP_ROOM_PX = 12.0
+# 合拢之前，球在腕部画面里的 x 超过它，就是太靠夹爪根部，先挪手再合。原来的 517 只来自一段录制。
+# 所有合拢里，大于 505 的 5 次有 3 次夹空，490 到 505 的 25 次有 1 次夹空（scripts/evaluation/closings/）。
+DEEPEST_PX = 505.0
 # 检查放弃时，这些说明表示再挪就超出录制过的范围。球不是没夹好，而是到了安全边界，所以要叫人
 LIMITS = ("没有录过的地方", "离得太远", "超出录制时的姿势", "会太低")
 
 
-def _wider(link: dict) -> dict:
+def _adjusted(link: dict) -> dict:
     return link | {
+        "high_px": [min(link["high_px"][0], DEEPEST_PX), link["high_px"][1]],
         "grip_low_px": [v - GRIP_ROOM_PX for v in link["grip_low_px"]],
         "grip_high_px": [v + GRIP_ROOM_PX for v in link["grip_high_px"]],
     }
@@ -55,7 +59,7 @@ class GraspCheck(Guard):
         self._miss, self._missing = miss, False  # 还没做；正在做
         super().__init__(
             look=None, restart=restart, home=np.array([*home, 0.0]),
-            say=say, note=note, allow=allow, link=_wider(g.LINK),
+            say=say, note=note, allow=allow, link=_adjusted(g.LINK),
         )  # fmt: skip
 
     @property

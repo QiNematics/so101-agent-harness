@@ -31,6 +31,8 @@ def use_mark_code(folder: Path) -> None:
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
 
+OPEN = 10.0  # 夹爪读数大于它就是张开的；合拢前的录制都在 15 以上
+
 
 class Finished:
     """模型不会说“做完了”，所以看手臂：离开过起始姿势，又回到附近，而且站稳了。
@@ -150,7 +152,8 @@ class _Motion:
         fresh, self._wrist = wrist is not self._wrist, wrist
 
         def spot():
-            ball = find(wrist, self.color.value)
+            # 夹爪张开时，也认被手指盖住一部分的球；合上以后判断有没有夹住，还用原来的认法
+            ball = find(wrist, self.color.value, covered=seen["gripper.pos"] > OPEN)
             return None if ball is None else (ball.x, ball.y)
 
         now = Tick(

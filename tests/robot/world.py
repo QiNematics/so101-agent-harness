@@ -25,6 +25,14 @@ USUAL_PX = np.array([473.0, 220.0])
 USUAL = ball_place(AT_CLOSING, USUAL_PX)
 VIDEOS = Path.home() / "three_balls/tries"
 BLUE = (40, 90, 200)  # RGB
+FINGER = np.array([(436, 286), (545, 305), (640, 332), (640, 480), (590, 480), (452, 332)])
+
+
+def offset_seen_at(px):
+    """球要放在哪里（往前，往盒子，cm），合拢前才会出现在腕部画面的 px。"""
+    c, s = np.cos(np.radians(AT_CLOSING[0])), np.sin(np.radians(AT_CLOSING[0]))
+    x, y = ball_place(AT_CLOSING, np.array(px, float)) - USUAL
+    return x * c - y * s, x * s + y * c
 
 
 class Rubbing:
@@ -69,9 +77,11 @@ class World:
 
     offsets：每次抓取时，球比“正好”的位置偏（往前，往盒子）多少 cm；最后一个一直用下去。
     slips：前几次合拢时球滑出去，夹空。
+    finger：在腕部画面里画出下面那根手指，它会盖住球的一部分。形状照着 2026-12-26 第 7 轮的画面。
     """
 
-    def __init__(self, front, offsets=((0, 0),), slips=0):
+    def __init__(self, front, offsets=((0, 0),), slips=0, finger=False):
+        self.finger = finger
         self.before, self.after = front
         self.offsets, self.slips = list(offsets), slips
         self.arm = Rubbing(JOINTS_SEEN[0])
@@ -146,6 +156,8 @@ class World:
         if (near or self.held) and not self.hidden and not self.in_box:
             px = (486, 278) if self.held else np.clip(picture(self.joints, self.ball), -500, 1500)
             cv2.circle(image, tuple(int(v) for v in px), 60, BLUE, -1)
+        if self.finger and self.gripper > 15:
+            cv2.fillPoly(image, [FINGER], (200, 195, 190))
         return image
 
     # ---- 模型 ----

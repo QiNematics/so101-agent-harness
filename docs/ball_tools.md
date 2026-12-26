@@ -74,3 +74,10 @@ Retries saved two balls; without them at most 7 of 10 rounds would have succeede
 - **The failure** (round 7, green, middle distance): the policy stopped about 2 cm off, with a finger resting on the ball. The ball was visible, but the finger covered part of it, the remaining shape was not round enough for the detector (0.56 to 0.59, limit 0.62), and the agent stopped and asked. The gripper never closed.
 - **The two empty closings** had the ball deepest between the fingers of all 31 (x about 509 px; the check allows up to 517). Found after the fact, so it needs checking on older recordings before any change.
 - **Limits:** the round is the unit. Balls within a round share light, camera and run, so the per-ball interval is too narrow. Balls were at least 6 cm apart, inside the recorded area, on one table with one light. There was no comparison arm. After any code change the result no longer describes the new version.
+
+## After the test (branch `feat/covered-ball`, not run on the arm yet)
+
+The 9/10 belongs to the tag `round-test-2026-12-26`. Two changes since, from recordings and simulation only:
+
+- **A partly covered ball is recognised.** If no round spot is found and the gripper is open, a circle is fitted to the visible edge; it counts only if the missing part shows a finger and the circle lies inside the picture. Near an open gripper the ball is now found in 99.5% of 7886 searches instead of 98.6%. All 45 separate moments added in the 155 tries used for tuning were real balls, and so were the 11 in 185 teaching recordings that were not used for tuning (one circle was off centre). Replaying the failed round, the check now decides to go over the ball instead of stopping.
+- **A ball deep between the fingers is corrected first** (x above 505 px, was 517). Above 505 the grasp held 2 of 5 times, between 490 and 505 it held 24 of 25. The hint came from the test itself and five cases are few, so the evidence is weak.
