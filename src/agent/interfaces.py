@@ -7,7 +7,7 @@
 from dataclasses import dataclass
 from typing import Protocol
 
-from .results import Color, Scene
+from .results import Color, Reason, Scene
 
 Joints = tuple[float, float, float, float, float]  # 底座、肩、肘、腕俯仰、腕旋转
 
@@ -18,6 +18,14 @@ class HardwareFault(Exception):
 
 class SkillRefused(Exception):
     """技能看过画面后决定不抓，例如两个球靠得太近。只能在 Skill.start() 里抛，这时手臂还没有动。"""
+
+    def __init__(self, detail: str, reason: Reason = Reason.NOT_PICKABLE):
+        super().__init__(detail)
+        self.reason = reason
+
+
+class SkillStopped(Exception):
+    """技能在半路发现情况不对，例如负载突然变大。手臂会停在原处并锁定，等人来看。"""
 
 
 @dataclass(frozen=True)
@@ -50,7 +58,10 @@ class Camera(Protocol):
 
 class Motion(Protocol):
     def next(self, state: ArmState) -> Action | None:
-        """给出下一个目标；做完时返回 None。必须很快返回，不能在里面等待。"""
+        """给出下一个目标；做完时返回 None。必须很快返回，不能在里面等待。
+
+        技能自己知道没做成时，可以在返回 None 之前设 self.failure = (Reason, 说明)。
+        """
 
 
 class Skill(Protocol):

@@ -8,7 +8,7 @@ import threading
 import time
 from dataclasses import dataclass
 
-from .interfaces import Action, Arm, ArmState, Camera, HardwareFault, Joints, Motion, Skill, SkillRefused
+from .interfaces import Action, Arm, ArmState, Camera, HardwareFault, Joints, Motion, Skill, SkillRefused, SkillStopped
 from .results import Color, Place, Reason, Scene, Status, ToolResult
 
 
@@ -25,6 +25,9 @@ class Config:
     # 离 home 超过 far 时，先把肩关节抬到 raise_lift 再转底座，否则手指会从侧面撞上盒边
     far: float = 25.0
     raise_lift: float = 15.0
+    # 目标已经是 home，手臂却因为静摩擦停在 home_tolerance 以外超过 1 秒：目标再往前一点，最多这么多度。
+    # 真机记录里，肩关节停住时离目标最远 7.7 度，离 8 度的界限很近
+    home_push: float = 4.0
     max_lag: float = 15.0  # 度；回家时目标领先实际位置超过它，就当作被顶住
     period: float = 1 / 30  # 秒，与录制的 30 fps 相同
     pick_timeout: float = 60.0  # 秒；录制时每段最长 45 秒
@@ -56,6 +59,7 @@ class _HomeMotion:
         self.target: Joints | None = None
         self.legs: list[Joints] = []  # 还没走到的路点
         self.closing = config.close_ticks if config.home_gripper is not None else 0
+        self.waited, self.push = 0, (0.0,) * 5
 
     def next(self, state: ArmState) -> Action | None:
         c = self.config
@@ -72,18 +76,29 @@ class _HomeMotion:
             self.legs.pop(0)
             if not self.legs:
                 return self._close()
+        if self.target == c.home:
+            self.waited += 1
+            if self.waited > 30:
+                self.push = tuple(
+                    max(-c.home_push, min(c.home_push, p + (0.1 if h > j else -0.1)))
+                    if abs(h - j) > c.home_tolerance else p
+                    for p, h, j in zip(self.push, c.home, state.joints, strict=True)
+                )  # fmt: skip
         step = c.home_speed * c.period
         self.target = tuple(
             h if abs(h - t) <= step else t + (step if h > t else -step)
             for t, h in zip(self.target, self.legs[0], strict=True)
         )
-        return Action(self.target)
+        return Action(self._pushed())
+
+    def _pushed(self) -> Joints:
+        return tuple(t + p for t, p in zip(self.target, self.push, strict=True))
 
     def _close(self) -> Action | None:
         if self.closing == 0:
             return None
         self.closing -= 1
-        return Action(self.target, self.config.home_gripper)
+        return Action(self._pushed(), self.config.home_gripper)
 
 
 class BallTools:
@@ -208,23 +223,29 @@ class BallTools:
         if refuse:
             return Status.REJECTED, *refuse, before
 
+        motion = None
+
+        def start() -> Motion:
+            nonlocal motion
+            motion = self.skill.start(color)
+            return motion
+
         try:
-            gripped, holding = self._run(
-                lambda: self.skill.start(color), self.config.pick_timeout
-            )
+            gripped, holding = self._run(start, self.config.pick_timeout)
         except SkillRefused as e:
-            return Status.REJECTED, Reason.NOT_PICKABLE, str(e), before
+            return Status.REJECTED, e.reason, str(e), before
         except _Halt as h:
             return Status.FAILED, h.reason, h.detail, before
         try:
             after = self._look()
         except HardwareFault as e:  # 动作做完了，只是看不到结果
             return Status.UNCERTAIN, Reason.HARDWARE_ERROR, f"看不到结果：{e}", before
-        return *self._judge(color, before, after, gripped, holding), after
+        failure = getattr(motion, "failure", None)
+        return *self._judge(color, before, after, gripped, holding, failure), after
 
     @staticmethod
-    def _judge(color: Color, before: Scene, after: Scene, gripped: bool, holding: bool):
-        """动作做完之后，根据画面和夹爪归类。技能自己说做完了不算数。"""
+    def _judge(color: Color, before: Scene, after: Scene, gripped: bool, holding: bool, failure=None):
+        """动作做完之后，根据画面和夹爪归类。技能自己说做完了不算数；说没做成，只用来说明原因。"""
         wrong = [
             c.value
             for c in Color
@@ -238,6 +259,8 @@ class BallTools:
             return Status.OK, None, ""
         if after[color] is Place.UNKNOWN:
             return Status.UNCERTAIN, Reason.RESULT_UNCLEAR, "看不清球在哪里"
+        if failure:
+            return Status.FAILED, *failure
         if gripped:
             return Status.FAILED, Reason.DROPPED, "夹到过东西，但球还在垫子上"
         return Status.FAILED, Reason.NOT_GRASPED, "夹爪没有夹到东西"
@@ -263,6 +286,9 @@ class BallTools:
             halt = _Halt(Reason.SKILL_ERROR, repr(e))
         except _Halt as h:
             halt = h
+        except SkillStopped as e:
+            self._latch(f"合拢前检查停住了：{e}")
+            halt = _Halt(Reason.CHECK_STOPPED, str(e))
         except HardwareFault as e:
             self._latch(f"硬件异常：{e}")
             halt = _Halt(Reason.HARDWARE_ERROR, str(e))

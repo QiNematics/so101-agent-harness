@@ -66,13 +66,15 @@ class FakeSkill:
 
     def __init__(self, *script, endless=False):
         self.script, self.endless, self.started = script, endless, []
-        self.refusal = None
+        self.refusal = self.failure = None
 
     def start(self, color):
         if self.refusal:
             raise SkillRefused(self.refusal)
         self.started.append(color)
-        return _Script(list(self.script), self.endless)
+        motion = _Script(list(self.script), self.endless)
+        motion.failure = self.failure
+        return motion
 
 
 class _Script:

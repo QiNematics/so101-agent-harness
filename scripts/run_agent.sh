@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # 收球 Agent，真机。手臂会动，手要够得到电源开关。
-# 用法：bash scripts/run_agent.sh [粉 蓝 绿] [--tries 3] [--checkpoint 40000]
+# 用法：bash scripts/run_agent.sh [粉 蓝 绿] [--tries 4] [--step] [--no-check]
+#         --step      合拢前检查每次挪手之前，都等你按 Enter
+#         --no-check  不用合拢前检查，只用于对照
+#       以前的模型：--model act_marked --checkpoint 40000 --no-check
 #       bash scripts/run_agent.sh --look     只看画面，不连接手臂
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"

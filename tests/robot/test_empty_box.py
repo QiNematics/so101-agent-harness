@@ -12,6 +12,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from agent.interfaces import ArmState  # noqa: E402
+from agent.results import Color  # noqa: E402
 from robot.empty_box import EmptyBox  # noqa: E402
 from robot.marked_act import Finished, _Motion  # noqa: E402
 
@@ -69,7 +70,7 @@ class GiveUp(unittest.TestCase):
         arm = types.SimpleNamespace(latest=latest)
         engine = types.SimpleNamespace(get_action=lambda _: goal)
         same = types.SimpleNamespace(mark_front=lambda f, _: f, mark_wrist=lambda w: w)
-        motion = _Motion(arm, engine, (150, 200), Finished(home), EmptyBox([scene()]))
+        motion = _Motion(arm, engine, (150, 200), Finished(home), EmptyBox([scene()]), Color.BLUE)
         with mock.patch.dict(sys.modules, marker=same):
             for n in range(1500):
                 if motion.next(ArmState(joints, holding)) is None:

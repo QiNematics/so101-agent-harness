@@ -39,9 +39,13 @@ class Reason(str, Enum):
     GRIPPER_NOT_EMPTY = "gripper_not_empty"
     ALREADY_IN_BOX = "already_in_box"
     BALL_NOT_SEEN = "ball_not_seen"
-    NOT_PICKABLE = "not_pickable"  # 看得到，但技能不敢抓，例如两个球靠得太近
+    OUT_OF_RANGE = "out_of_range"  # 球在没有录过的位置
+    TOO_CLOSE = "too_close"  # 球离另一个球太近
+    NOT_PICKABLE = "not_pickable"  # 看得到，但因为别的原因现在不能抓，例如球还在动
     # 动作结束后，根据画面和夹爪判断
     NOT_GRASPED = "not_grasped"
+    AT_LIMIT = "at_limit"  # 再挪就超出录制过的姿势或高度，没有合拢，手臂已经回来
+    NOT_ALIGNED = "not_aligned"  # 合拢前检查一直没对准，没有合拢，手臂已经回来
     DROPPED = "dropped"
     WRONG_BALL = "wrong_ball"
     RESULT_UNCLEAR = "result_unclear"
@@ -50,6 +54,7 @@ class Reason(str, Enum):
     STOPPED = "stopped"
     HARDWARE_ERROR = "hardware_error"
     SKILL_ERROR = "skill_error"
+    CHECK_STOPPED = "check_stopped"  # 合拢前检查发现情况不对，手臂停在原处
 
 
 @dataclass(frozen=True)

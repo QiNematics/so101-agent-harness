@@ -10,13 +10,18 @@ from pathlib import Path
 
 import numpy as np
 
-from agent.interfaces import Action, ArmState, Joints, SkillRefused
-from agent.results import Color
+from agent.interfaces import Action, ArmState, Joints, SkillRefused, SkillStopped
+from agent.results import Color, Reason
 
+from .checked_grasp import GraspCheck
 from .empty_box import EmptyBox
+from .grasp_check.guard import Tick
+from .grasp_check.wrist import find
 from .so101 import KEYS, So101Arm, fresh_frames
 
 TASK = "Put the marked ball into the box"
+# look.examine 只给中文说明，这里按里面的话分类；认不出的都算 NOT_PICKABLE。测试会核对这些话没有变
+REFUSALS = {"没有录过的位置": Reason.OUT_OF_RANGE, "太近了": Reason.TOO_CLOSE}
 
 
 def use_mark_code(folder: Path) -> None:
@@ -61,7 +66,8 @@ class Finished:
 class MarkedAct:
     """agent.interfaces.Skill 的实现。
 
-    engine 有 reset() 和 get_action(画面和关节)，后者返回 6 个目标。
+    engine 有 reset()、get_action(画面和关节)，后者返回 6 个目标；还有 coming()，计划里后面的夹爪目标。
+    make_check(home, engine.reset) 给每次抓取造一个合拢前检查；None 表示不检查，和以前一样。
     """
 
     def __init__(
@@ -71,9 +77,10 @@ class MarkedAct:
         engine,
         home: Joints,
         on_look: Callable[[Color, np.ndarray, np.ndarray], None] = lambda color, picture, model: None,
+        make_check: Callable[..., GraspCheck] | None = None,
     ):
         self.arm, self.camera, self.engine, self.home = arm, front_camera, engine, home
-        self.on_look = on_look
+        self.on_look, self.make_check = on_look, make_check
 
     def start(self, color: Color):
         from look import FRAMES, examine, picture
@@ -82,39 +89,78 @@ class MarkedAct:
         frames = fresh_frames(self.camera, FRAMES)
         look = examine(frames, color.value)
         if look.problem:
-            raise SkillRefused(look.problem)
+            reason = next((r for words, r in REFUSALS.items() if words in look.problem), Reason.NOT_PICKABLE)
+            raise SkillRefused(look.problem, reason)
         # look.question 只是说别的球不在垫子上。真机验证过，盒子里有球也能继续，所以不问
         empty = EmptyBox(frames)
         self.on_look(color, picture(frames[-1], look.target), mark_front(empty(frames[-1]), look.target))
         self.engine.reset()
-        return _Motion(self.arm, self.engine, look.target, Finished(self.home), empty)
+        # 每次抓取都从这里开始，重试也一样：重新看球、重新画圈、重新记下盒子里有哪些球要抹掉
+        check = self.make_check(self.home, self.engine.reset) if self.make_check else None
+        return _Motion(self.arm, self.engine, look.target, Finished(self.home), empty, color, check)
 
 
 class _Motion:
-    # 40 秒还没到盒子那边，手里也没有球，就当作没夹到，早点结束好重试。
+    # 模型动了 40 秒还没到盒子那边，手里也没有球，就当作没夹到，早点结束好重试。
     # 145 段录制最慢 29 秒到盒子；真机上有一次第一下没夹到，模型自己第二下夹到了，32 秒到盒子，所以不能更短
+    # 检查自己挪手的时间不算在内
     GIVE_UP_TICKS = 1200
 
     def __init__(
-        self, arm: So101Arm, engine, target: tuple[float, float], finished: Finished, empty: EmptyBox
+        self,
+        arm: So101Arm,
+        engine,
+        target: tuple[float, float],
+        finished: Finished,
+        empty: EmptyBox,
+        color: Color,
+        check: GraspCheck | None = None,
     ):
         self.arm, self.engine, self.target, self.finished = arm, engine, target, finished
-        self.empty, self.ticks = empty, 0
+        self.empty, self.color, self.check = empty, color, check
+        self.ticks = 0  # 模型动了多久
+        self.failure = None
+        self._wrist = None
 
     def next(self, state: ArmState) -> Action | None:
         from marker import mark_front, mark_wrist
 
         seen = self.arm.latest  # 工具刚刚读过，不再读一次
-        if self.finished.update(state.joints, seen["gripper.pos"]):
-            return None
-        self.ticks += 1
-        if self.ticks > self.GIVE_UP_TICKS and not self.finished.box and not state.holding:
-            return None
+        done = self.finished.update(state.joints, seen["gripper.pos"])
+        if self.check is None or self.check.policy_moves:
+            self.ticks += 1
+            # 球靠近盒子时，去夹它底座也会转过 BOX_PAN；有检查时，确认夹住过才算去放球
+            placing = self.finished.box and (self.check is None or self.check.done)
+            if done or self.ticks > self.GIVE_UP_TICKS and not placing and not state.holding:
+                return None
         marked = {k: seen[k] for k in KEYS}
         marked["front"] = mark_front(self.empty(seen["front"]), self.target)
         marked["wrist"] = mark_wrist(seen["wrist"])
         goal = [float(v) for v in self.engine.get_action(marked)]
+        if self.check:
+            goal = self._checked(goal, seen)
+            if self.check.failure:
+                self.failure = self.check.failure
+                return None
         return Action(tuple(goal[:5]), goal[5])
+
+    def _checked(self, goal: list[float], seen: dict) -> list[float]:
+        """模型想做的动作进去，真正要发的动作出来。检查看原来的彩色腕部画面，不是给模型的灰色画面。"""
+        wrist = seen["wrist"]
+        fresh, self._wrist = wrist is not self._wrist, wrist
+
+        def spot():
+            ball = find(wrist, self.color.value)
+            return None if ball is None else (ball.x, ball.y)
+
+        now = Tick(
+            [seen[k] for k in KEYS], spot, fresh, 0.0,
+            coming=self.engine.coming, load=self.arm.load, health=self.arm.health,
+        )  # fmt: skip
+        sent = self.check.step(np.array(goal), now)
+        if self.check.stopped:
+            raise SkillStopped(self.check.stopped)
+        return [float(v) for v in sent]
 
 
 class ActEngine:
@@ -147,6 +193,15 @@ class ActEngine:
 
     def get_action(self, seen: dict) -> list[float]:
         return self._engine.get_action(self._frame(seen)).tolist()
+
+    def coming(self) -> np.ndarray:
+        """模型计划里还没执行的夹爪目标，最多 20 个。检查用它分清“真的要合”和“抖了一下”。"""
+        import torch
+
+        queue = list(self._engine._policy._action_queue)[:20]
+        if not queue:
+            return np.zeros(0)
+        return self._engine._postprocessor(torch.cat(queue)).float().cpu().numpy()[:, 5]
 
     def warm_up(self) -> None:
         """第一次推理很慢，在手臂上力之前先跑一次。"""

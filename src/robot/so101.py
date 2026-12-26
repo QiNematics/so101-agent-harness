@@ -77,6 +77,24 @@ class So101Arm:
         if max(abs(a - b) for a, b in zip(now[:5], self.target[:5], strict=True)) > self.MAX_LAG:
             self._send([*now[:5], self.target[5]])  # 夹爪的目标不变，免得球掉下来
 
+    def load(self) -> np.ndarray:
+        """五个手臂关节的负载，百分比。只读。合拢前检查用它发现碰到了东西。"""
+        return self._five("Present_Load") / 10
+
+    def health(self) -> dict:
+        """五个手臂关节的电压（V）和温度（°C）。只读。"""
+        return {
+            "volts": (self._five("Present_Voltage") / 10).tolist(),
+            "warm": self._five("Present_Temperature").tolist(),
+        }
+
+    def _five(self, name: str) -> np.ndarray:
+        try:
+            values = self.robot.bus.sync_read(name, list(JOINTS[:5]), normalize=False, num_retry=1)
+        except Exception as e:
+            raise HardwareFault(f"读不到舵机：{e}") from e
+        return np.array([values[j] for j in JOINTS[:5]], float)
+
     def pose(self) -> Joints:
         return tuple(self._present()[:5])
 

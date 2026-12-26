@@ -9,11 +9,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from agent.interfaces import SkillRefused  # noqa: E402
 from agent.planner import put_away  # noqa: E402
-from agent.results import Color, Place, Reason  # noqa: E402
+from agent.results import Color, Place, Reason, Status, ToolResult  # noqa: E402
+from agent.retry import Next, RetryRules, decide  # noqa: E402
 from agent.tools import BallTools  # noqa: E402
 from tests.agent.fakes import FakeArm, FakeCamera, FakeClock, FakeSkill  # noqa: E402
 
 BLUE, GREEN, PINK = Color.BLUE, Color.GREEN, Color.PINK
+# 循环本身的测试用宽松的规则，让各种失败都会重试
+LOOSE = RetryRules(
+    max_tries=3,
+    again=frozenset(Reason),
+    used_up=Next.SKIP,
+    refused={Reason.NOT_PICKABLE: Next.LATER},
+)
 
 
 class Table:
@@ -32,6 +40,10 @@ class Table:
 
         if what == "refuse":
             raise SkillRefused("离另一个球太近")
+        if what == "too_close":
+            raise SkillRefused("离另一个球太近", Reason.TOO_CLOSE)
+        if what == "outside":
+            raise SkillRefused("没有录过的位置", Reason.OUT_OF_RANGE)
 
         def act():
             if what == "ok":
@@ -61,7 +73,7 @@ class Table:
 class PutAway(unittest.TestCase):
     def run_table(self, *outcomes, colors=(BLUE,), **options):
         self.table = Table(*outcomes)
-        return put_away(self.table.tools, colors, **options)
+        return put_away(self.table.tools, colors, **({"rules": LOOSE, "my_rule": None} | options))
 
     def test_a_refused_ball_waits_until_the_others_are_gone(self):
         r = self.run_table("refuse", "ok", "ok", colors=(PINK, BLUE))
@@ -100,7 +112,7 @@ class PutAway(unittest.TestCase):
         self.assertEqual(self.table.picked, [BLUE] * 3 + [GREEN])
 
     def test_one_try_is_the_fixed_sequence(self):
-        report = self.run_table("miss", max_tries=1)
+        report = self.run_table("miss", rules=RetryRules(max_tries=1))
         self.assertEqual((report.done, len(self.table.picked)), (False, 1))
 
     def test_unclear_result_is_checked_again(self):
@@ -113,7 +125,7 @@ class PutAway(unittest.TestCase):
             return original()
 
         table.tools.go_home = go_home
-        self.assertTrue(put_away(table.tools, [BLUE]).done)
+        self.assertTrue(put_away(table.tools, [BLUE], LOOSE, my_rule=None).done)
         self.assertEqual(table.picked, [BLUE])
 
     def test_restart_skips_balls_already_in_the_box(self):
@@ -155,6 +167,75 @@ class PutAway(unittest.TestCase):
             self.assertLessEqual(len(self.table.picked), 9)
             if report.done:
                 self.assertEqual(set(self.table.real.values()), {Place.IN_BOX}, seed)
+
+
+class QisRules(unittest.TestCase):
+    """默认规则：没夹起来就重试，最多三次；范围外、安全边界、贴着别的球就叫人。"""
+
+    run_table = PutAway.run_table
+
+    def run_default(self, *outcomes, **options):
+        return self.run_table(*outcomes, **({"rules": RetryRules()} | options))
+
+    def test_three_retries_after_the_first_try(self):
+        r = self.run_default("miss", "drop", "miss")
+        self.assertEqual((r.done, r.tries[BLUE]), (True, 4))
+
+    def test_then_a_person_is_asked_and_the_next_ball_is_not_touched(self):
+        r = self.run_default(*["miss"] * 4, colors=(BLUE, GREEN))
+        self.assertEqual(self.table.picked, [BLUE] * 4)
+        self.assertIn("试了 4 次", r.help)
+
+    def test_outside_or_beside_another_ball_asks_at_once(self):
+        for what in ("outside", "too_close", "refuse"):
+            r = self.run_default("miss", what, colors=(BLUE, GREEN))
+            self.assertEqual((self.table.picked, r.tries[BLUE]), ([BLUE, BLUE], 1))
+            self.assertIn("现在不能抓", r.help)
+
+    def test_the_setting_lets_other_balls_go_first(self):
+        rules = RetryRules(refused={Reason.TOO_CLOSE: Next.LATER})
+        r = self.run_default("too_close", colors=(BLUE, GREEN), rules=rules)
+        self.assertEqual((r.done, self.table.picked), (True, [BLUE, GREEN, BLUE]))
+
+    def test_unknown_situations_ask(self):
+        for what in ("timeout", "unclear", "crash"):
+            r = self.run_default(what, colors=(BLUE, GREEN))
+            self.assertEqual(self.table.picked, [BLUE], what)
+            self.assertTrue(r.help)
+
+    def test_own_rule_later_and_its_limits(self):
+        r = self.run_default("miss", colors=(BLUE, GREEN), my_rule=lambda h: Next.LATER)
+        self.assertEqual((r.done, self.table.picked), (True, [BLUE, GREEN, BLUE]))
+        r = self.run_default(*["miss"] * 9, my_rule=lambda h: Next.AGAIN)
+        self.assertEqual((r.done, len(self.table.picked)), (False, 4))
+        r = self.run_default("crash", my_rule=lambda h: Next.AGAIN)
+        self.assertEqual(len(self.table.picked), 1)
+        for broken in (lambda h: h[7], lambda h: "again"):
+            r = self.run_default("miss", colors=(BLUE, GREEN), my_rule=broken)
+            self.assertIn("my_rule.py 出错", r.help)
+            self.assertEqual(self.table.picked, [BLUE])
+
+    def test_the_limit_always_asks(self):
+        result = ToolResult("pick_and_place", Status.FAILED, Reason.AT_LIMIT)
+        self.assertEqual(decide([result], RetryRules(), lambda h: Next.AGAIN), Next.ASK)
+
+
+class MyRule(unittest.TestCase):
+    """Qi 写的 src/agent/my_rule.py。还没写时跳过。"""
+
+    def test_same_reason_twice_goes_later(self):
+        from agent.my_rule import my_rule
+
+        def failed(reason):
+            return ToolResult("pick_and_place", Status.FAILED, reason)
+
+        empty, dropped = failed(Reason.NOT_GRASPED), failed(Reason.DROPPED)
+        if my_rule([empty, empty]) is None:
+            self.skipTest("my_rule 还没有写")
+        self.assertEqual(my_rule([empty, empty]), Next.LATER)
+        self.assertEqual(my_rule([dropped, empty, empty]), Next.LATER)
+        self.assertNotEqual(my_rule([empty]), Next.LATER, "只失败过一次")
+        self.assertNotEqual(my_rule([empty, dropped]), Next.LATER, "两次原因不同")
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 
 顺序：加载模型 -> 开相机看桌面 -> 人按 Enter -> 连接手臂并上力 -> 自动收球 -> 回起始姿势 -> 松力。
 主线程只管键盘和信号，手臂由另一个线程控制，所以任何时候都能停。
+重试规则在 src/agent/retry.py 和 my_rule.py。
 """
 
 import argparse
@@ -25,8 +26,10 @@ sys.path.insert(0, str(ROOT / "src"))
 from agent.interfaces import HardwareFault  # noqa: E402
 from agent.planner import Report, put_away  # noqa: E402
 from agent.results import Color, Place, Reason, Status, ToolResult  # noqa: E402
+from agent.retry import RetryRules  # noqa: E402
 from agent.tools import BallTools, Config  # noqa: E402
 from perception.balls import FrontCamera, analyse, box_moved  # noqa: E402
+from robot.checked_grasp import GraspCheck  # noqa: E402
 from robot.marked_act import ActEngine, MarkedAct, use_mark_code  # noqa: E402
 from robot.so101 import JOINTS, So101Arm, bgr_grabber, fresh_frames  # noqa: E402
 
@@ -96,6 +99,37 @@ class Person:
             if (text := self.line()) is not None:
                 return text.lower()
         raise Closed
+
+
+class StepGate:
+    """--step：检查要挪手之前，停在原处等人按 Enter。
+
+    按 Enter 平时是“停下”，这里只有等够 0.5 秒以后才算“放行”，免得想停的那一下反而让它动。
+    """
+
+    def __init__(self):
+        self._since: float | None = None  # 从什么时候开始等
+        self._go = threading.Event()
+
+    def allow(self, words: str) -> bool:
+        """手臂线程每一拍来问一次。"""
+        if self._since is None:
+            self._go.clear()
+            self._since = time.monotonic()
+            say(f"  按 Enter 走这一步（{words}）。不对就按 Ctrl+C，手臂停在原处。")
+            return False
+        if not self._go.is_set():
+            return False
+        self._since = None
+        return True
+
+    def press(self) -> bool:
+        """主线程收到 Enter。返回它是不是放行；不是就应该停下。"""
+        since = self._since
+        if since is None or self._go.is_set() or time.monotonic() - since < 0.5:
+            return False
+        self._go.set()
+        return True
 
 
 class Window:
@@ -216,13 +250,13 @@ def summary(report: Report, colors: list[Color]) -> str:
     return "\n".join([head, *lines, *([f"需要你处理：{report.help}"] if report.help else [])])
 
 
-def supervise(tools: BallTools, colors, tries: int, log: Log, person: Person):
+def supervise(tools: BallTools, colors, rules: RetryRules, log: Log, person: Person, gate: StepGate | None = None):
     """在另一个线程里收球，同时等人按 Enter。返回（报告，是不是被人停下的，手臂线程有没有退出）。"""
     box: dict = {}
 
     def work():
         try:
-            box["report"] = put_away(tools, colors, tries, log)
+            box["report"] = put_away(tools, colors, rules, log)
         except BaseException as e:  # 工具不该抛异常；真的抛了，也要停住并告诉人
             box["error"] = e
 
@@ -231,8 +265,10 @@ def supervise(tools: BallTools, colors, tries: int, log: Log, person: Person):
     worker.start()
     stopped = False
     while worker.is_alive():
-        if person.line(0.05) is None and person.interrupts == before and not person.ended:
-            continue
+        line = person.line(0.05)
+        if person.interrupts == before and not person.ended:
+            if line is None or line == "" and gate and gate.press():
+                continue
         stopped = True
         result = tools.stop()
         log(result)
@@ -283,8 +319,11 @@ def finish(robot, arm: So101Arm, tools: BallTools, home, log: Log, person: Perso
 def main(make_engine=ActEngine, make_robot=build_robot) -> int:
     parser = argparse.ArgumentParser(description="收球 Agent（真机）")
     parser.add_argument("colors", nargs="*", help="粉 蓝 绿，按这个顺序收；不写就是三个都收")
-    parser.add_argument("--tries", type=int, default=3, help="每个球最多试几次")
-    parser.add_argument("--checkpoint", type=int, default=40000)
+    parser.add_argument("--tries", type=int, default=RetryRules.max_tries, help="每个球最多试几次")
+    parser.add_argument("--model", default="act_marked_v2", help="~/three_balls/train 里的模型")
+    parser.add_argument("--checkpoint", type=int, default=100000)
+    parser.add_argument("--no-check", action="store_true", help="不用合拢前检查，只用于对照")
+    parser.add_argument("--step", action="store_true", help="检查每次挪手之前都等人按 Enter")
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--mark", type=Path, default=THREE_BALLS / "mark", help="标球程序的文件夹")
     parser.add_argument("--output", type=Path, default=ROOT / "outputs/agent_runs")
@@ -294,6 +333,10 @@ def main(make_engine=ActEngine, make_robot=build_robot) -> int:
         parser.error(f"没有这个颜色：{'、'.join(unknown)}")
     if args.tries < 1:
         parser.error("--tries 至少是 1")
+    if args.step and args.no_check:
+        parser.error("--step 是给合拢前检查用的，不能和 --no-check 一起用")
+    rules = RetryRules(max_tries=args.tries)
+    gate = StepGate() if args.step else None
     colors = list(dict.fromkeys(WORDS[w] for w in args.colors)) or list(Color)
 
     use_mark_code(args.mark)
@@ -305,12 +348,13 @@ def main(make_engine=ActEngine, make_robot=build_robot) -> int:
     person, robot = Person(), make_robot()
     window, recorder, arm, connected = Window(folder, args.mark / "viewer.py"), None, None, False
     log = Log(folder)
-    log.write({"start": [c.value for c in colors], "tries": args.tries, "checkpoint": args.checkpoint})
+    log.write({"start": [c.value for c in colors], "tries": args.tries, "model": args.model,
+               "checkpoint": args.checkpoint, "check": not args.no_check, "step": args.step})  # fmt: skip
     try:
         if not args.look:
-            say(f"正在加载模型 {args.checkpoint}…")
+            say(f"正在加载模型 {args.model} {args.checkpoint}…")
             steps = f"checkpoints/{args.checkpoint:06d}/pretrained_model"
-            engine = make_engine(THREE_BALLS / "train/act_marked" / steps, robot, args.device)
+            engine = make_engine(THREE_BALLS / "train" / args.model / steps, robot, args.device)
             engine.warm_up()
         say("正在打开相机（手臂还没有连接）…")
         open_cameras(robot)
@@ -320,11 +364,13 @@ def main(make_engine=ActEngine, make_robot=build_robot) -> int:
                 person.ask("只看画面，手臂没有连接。看完按 Enter 结束。")
                 return 0
             if ready:
+                how = "检查每次挪手之前等你按 Enter" if gate else "中间不再询问"
+                stop = "运行时按 Ctrl+C，手臂就停在原处。没让你按的时候按了 Enter，也会停。" if gate else (
+                    "运行时按 Enter 或 Ctrl+C，手臂就停在原处。")  # fmt: skip
                 answer = person.ask(
-                    f"\n要收：{'、'.join(NAMES[c] for c in colors)}，每个最多试 {args.tries} 次，中间不再询问。\n"
+                    f"\n要收：{'、'.join(NAMES[c] for c in colors)}，每个最多试 {args.tries} 次，{how}。\n"
                     "确认：手臂在起始姿势，周围没有手和杂物，手够得到电源开关。\n"
-                    "按 Enter：手臂上力并开始动。输入 r：重新看。输入 q：结束。\n"
-                    "运行时按 Enter 或 Ctrl+C，手臂就停在原处。"
+                    "按 Enter：手臂上力并开始动。输入 r：重新看。输入 q：结束。\n" + stop
                 )
             else:
                 answer = person.ask("现在没有能抓的球。调整后输入 r 重新看，输入 q 结束。")
@@ -355,15 +401,26 @@ def main(make_engine=ActEngine, make_robot=build_robot) -> int:
             for end, image in (("", rgb), ("_model", model)):
                 cv2.imencode(".png", image[..., ::-1])[1].tofile(folder / f"{name}{end}.png")
 
+        def note(name, **facts):
+            plain = {k: np.round(np.asarray(v, float), 2).tolist() if isinstance(v, np.ndarray | tuple) else v
+                     for k, v in facts.items()}  # fmt: skip
+            log.write({"check": name, **plain})
+
+        def make_check(home, restart):
+            """每次抓取一个新的合拢前检查。"""
+            return GraspCheck(home, restart, lambda t: say(f"  检查：{t}"), note, gate and gate.allow)
+
         front = robot.cameras["front"]
         tools = BallTools(
             arm,
             FrontCamera(bgr_grabber(front)),
-            MarkedAct(arm, front, engine, home, on_look),
+            MarkedAct(arm, front, engine, home, on_look, None if args.no_check else make_check),
             # 舵机在重力下会比目标低 4 到 6 度，所以 5 度不够
-            Config(home=home, home_tolerance=8.0, home_gripper=0.0),
+            # 录制最长 45 秒；检查修正位置最多再加约 20 秒，没夹住回来约 5 秒。--step 要等人，所以 10 分钟
+            Config(home=home, home_tolerance=8.0, home_gripper=0.0,
+                   pick_timeout=600.0 if gate else 60.0 if args.no_check else 90.0),
         )
-        report, stopped, alone = supervise(tools, colors, args.tries, log, person)
+        report, stopped, alone = supervise(tools, colors, rules, log, person, gate)
         if not alone:
             say("手臂的线程没有退出，不能再安全地控制它。请扶住手臂，然后断电。")
             log.write({"end": "线程没有退出"})

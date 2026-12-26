@@ -61,7 +61,7 @@ class Run:
         self.process.stdin.flush()
 
     def begin(self):
-        self.wait("运行时按 Enter")
+        self.wait("运行时按 (Enter|Ctrl)")
         assert not self.events, self.events  # 确认之前没有碰过手臂
         self.type()
 
@@ -95,9 +95,40 @@ class WholeRun(unittest.TestCase):
         )
         picks = [(x["status"], x["reason"]) for x in r.log if x.get("tool") == "pick_and_place"]
         self.assertEqual(picks, [("ok", None), ("failed", "not_grasped"), ("ok", None), ("ok", None)])
+        self.assertEqual([x["ball"] for x in r.log if x.get("check") == "grasped?"], [True, False, True, True])
         self.assertEqual(r.events[-2:], ["TORQUE off", "PORT closed"])
         self.assertLess(np.abs(r.goals[-1][:5] - r.goals[0][:5]).max(), 1.5)  # 松力时在起始姿势
         self.assertLessEqual(np.abs(np.diff(r.goals[:, :5], axis=0)).max(), 15.01)
+
+    def test_step_by_step(self):
+        r = Run("粉", "--step", PLAN="short")
+        r.begin()
+        r.wait("第 1 步")
+        r.wait("按 Enter 走这一步")
+        time.sleep(1)
+        count, goal = len(r.goals), r.goals[-1]
+        time.sleep(1)
+        self.assertGreater(len(r.goals), count)
+        self.assertEqual(np.abs(r.goals[count:] - goal).max(), 0, "没有按 Enter 就不能动")
+        while "现在合" not in r.text:
+            asked = r.text.count("按 Enter 走这一步")
+            r.type()
+            end = time.time() + 5
+            while r.text.count("按 Enter 走这一步") == asked and "现在合" not in r.text and time.time() < end:
+                time.sleep(0.1)
+            time.sleep(0.7)
+        r.wait("收好了", 60)
+        self.assertEqual(r.end(), 0, r.text)
+
+    def test_step_by_step_enter_at_another_time_stops(self):
+        r = Run("粉", "--step", PLAN="short")
+        r.begin()
+        while len(r.goals) < 60:
+            time.sleep(0.05)
+        r.type()
+        r.wait("手臂不在起始姿势|已经松力")
+        self.assertIn("stopped", r.text)
+        r.process.kill()
 
     def test_enter_stops_and_the_person_decides(self):
         r = Run("粉")

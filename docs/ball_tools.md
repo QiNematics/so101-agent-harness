@@ -2,7 +2,7 @@
 
 Short English version. The full note, with all reasons and test tables, is in Chinese: [ball_tools.zh-CN.md](ball_tools.zh-CN.md).
 
-A planner puts three balls into a box with an SO-101 arm. It can only call four tools: `observe`, `pick_and_place(color)`, `go_home` and `stop`. The planner is a fixed set of rules for now: go home, pick, check with the camera, retry up to three times, or ask a person.
+A planner puts three balls into a box with an SO-101 arm. It can only call four tools: `observe`, `pick_and_place(color)`, `go_home` and `stop`. The planner is a fixed set of rules for now: go home, pick, check with the camera, retry, or ask a person.
 
 - **The tool owns the control loop.** The grasp model (ACT) only proposes the next target, so time limits, stopping and error handling are written once.
 - **"The model finished" is not success.** The tool looks at the picture again and checks the gripper. It can also answer `uncertain`.
@@ -42,3 +42,15 @@ One run on 2026-12-24 at 16:59 with commit 126a18a:
 The run took 106 s in all, and every position the program reported matches the video. Only the first change was used: there was no retry or early end, and the gripper was already closed at each start.
 
 **This is one successful run, not a success rate.** Retrying after a real miss has not yet worked on the arm.
+
+## Check before closing, and retries (2026-12-26, simulation only)
+
+The wrist-camera check from `~/three_balls` now sits between the model and the arm, with the model `act_marked_v2` at step 100000. It moves the hand if the ball is not between the fingers, closes, and judges whether the ball is held.
+
+- **One owner for retries.** After an empty closing the check only opens, lifts, goes home and reports `not_grasped`. The planner decides. Each new try finds the ball again, draws a new ring and paints out the balls in the box again.
+- **Qi's rules** ([retry.py](../src/agent/retry.py)): not picked up and still inside the trained area: up to three retries. Outside the area, at a safety limit, unclear, or beside another ball: ask a person. Own rules go into [my_rule.py](../src/agent/my_rule.py); neither place can override the safety cases.
+- **Balls in the box still stall the new model.** In a recorded stall it planned 6-9 degrees of movement; with the ball painted out, 51-57 degrees.
+- **Empty closings:** in 74 recorded first closings without the check, all 22 misses were recognised and 5 of 52 held balls were called empty. The position limits were widened by 12 pixels because of that, on the same data.
+- **Turning the hand by 90 degrees for touching balls** is not built. The joint has room, but the hand is tilted beyond about 26-30 cm from the base, so one finger would reach the table first.
+
+Nothing in this section has run on the arm yet.

@@ -5,10 +5,11 @@ import sys
 import threading
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from agent.interfaces import SkillRefused  # noqa: E402
+from agent.interfaces import SkillRefused, SkillStopped  # noqa: E402
 from agent.results import Color, Place, Reason, Status  # noqa: E402
 from agent.tools import BallTools, Config  # noqa: E402
 from tests.agent.fakes import FAR, HOME, FakeArm, FakeCamera, FakeClock, FakeSkill  # noqa: E402
@@ -78,6 +79,29 @@ class PickPreconditions(Case):
         self.assertEqual(self.arm.holds, 0)
         self.skill.refusal = None
         self.assertIsNot(self.tools.pick_and_place("blue").reason, Reason.STOPPED)
+
+    def test_refusals_keep_their_reason(self):
+        for reason in (Reason.OUT_OF_RANGE, Reason.TOO_CLOSE):
+            self.build().skill.start = mock.Mock(side_effect=SkillRefused("看过画面", reason))
+            self.check(self.tools.pick_and_place("blue"), Status.REJECTED, reason)
+
+    def test_the_skill_explains_a_miss_but_the_camera_decides(self):
+        for reason in (Reason.NOT_ALIGNED, Reason.AT_LIMIT):
+            self.build().skill.failure = reason, "说明"
+            self.check(self.tools.pick_and_place("blue"), Status.FAILED, reason)
+            self.assertEqual(self.arm.holds, 0)
+            self.assertIsNot(self.tools.go_home().reason, Reason.STOPPED)
+        self.build(skill=FakeSkill(self.put(blue="in_box"))).skill.failure = Reason.NOT_GRASPED, "说明"
+        self.check(self.tools.pick_and_place("blue"), Status.OK)
+
+    def test_a_stopped_check_holds_and_locks(self):
+        def heavy():
+            raise SkillStopped("负载突然变大")
+
+        self.build(skill=FakeSkill(heavy))
+        self.check(self.tools.pick_and_place("blue"), Status.FAILED, Reason.CHECK_STOPPED)
+        self.assertEqual(self.arm.holds, 1)
+        self.assertIs(self.tools.go_home().reason, Reason.STOPPED)
 
     def test_refusing_after_the_start_is_a_skill_error(self):
         def late():
@@ -305,6 +329,20 @@ class HomePath(Case):
         self.assertLessEqual(
             max(abs(a - b) for p, q in zip(path, path[1:]) for a, b in zip(p, q)), 1.001
         )
+
+    def test_a_joint_that_sticks_gets_a_little_more(self):
+        """肩关节停在离 home 8.5 度的地方，目标再领先 2 度才动。"""
+        arm = FakeArm(joints=(HOME[0], HOME[1] + 8.5, *HOME[2:]))
+
+        def send(action):
+            arm.sent.append(action)
+            if arm.joints[1] - action.joints[1] > 10.5:
+                arm.joints = (HOME[0], action.joints[1] + 5, *HOME[2:])
+
+        arm.send = send
+        self.build(arm=arm, home_tolerance=8.0)
+        self.check(self.tools.go_home(), Status.OK)
+        self.assertGreaterEqual(min(a.joints[1] for a in arm.sent), HOME[1] - 4.0)
 
     def test_near_home_goes_straight(self):
         self.build(arm=FakeArm(joints=(3.0, 40.0, 0.0, 60.0, -89.5)))
