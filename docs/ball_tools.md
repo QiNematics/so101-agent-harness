@@ -56,3 +56,7 @@ The wrist-camera check from `~/three_balls` now sits between the model and the a
 **First run on the arm** (2026-12-26 15:52, blue ball only, pink already in the box, step mode): in the box on the first try, 44.5 s. The model stopped with the ball outside the fingers; the check went over the ball and grasped it. No retry was needed.
 
 **Three balls with the check** (15:55, step mode): all three in the box on the first try, 99 s. The check moved the hand in two small steps for blue and let pink and green close at once. The test option `--miss-first` closes above the ball on purpose (off by default). In one run on the arm (16:04) the agent recognised the empty closing, went home, drew a new ring and grasped the ball on the second try. A miss that was not on purpose, or one that moves the ball, has not happened with the agent yet. These are single successes, not a success rate.
+
+## Success-rate test
+
+Ten rounds of three balls, a new layout each round, no step mode: `scripts/run_round_test.sh`, code in `scripts/evaluation/round_test/`. The definitions were fixed before the first round (`rules.py`): balls put away after a retry count; asking for help, a lost camera or a helping hand is a failure; a round disturbed from outside (someone bumps the table, a power cut) is repeated and stays on record, even if it had succeeded. Code, model, layouts and definitions are hashed at the freeze and checked before every round. Not run on the arm yet.
