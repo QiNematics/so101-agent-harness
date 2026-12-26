@@ -26,6 +26,7 @@ class RetryRules:
     again: frozenset[Reason] = frozenset(
         {
             Reason.NOT_GRASPED,  # 合拢了，里面没有球
+            Reason.STUCK,  # 模型没有动起来，下一次换个起点
             Reason.NOT_ALIGNED,  # 一直没对准，没有合拢
             Reason.DROPPED,  # 夹到过，但球又掉在垫子上
             Reason.WRONG_BALL,  # 只在拿错的球本来也要收时有效，否则总是叫人

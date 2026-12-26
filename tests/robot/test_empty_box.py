@@ -62,11 +62,11 @@ class Empty(unittest.TestCase):
 
 
 class GiveUp(unittest.TestCase):
-    def ticks(self, joints, holding):
+    def ticks(self, joints, holding, gripper=20.0):
         """模型一直停在一个地方，技能过多久结束。"""
         home, goal = (0.0, 21.0, 11.0, 61.0, -92.0), [0.0] * 6
         keys = ("shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll", "gripper")
-        latest = {f"{k}.pos": v for k, v in zip(keys, (*joints, 20.0))} | {"front": scene(), "wrist": scene()}
+        latest = {f"{k}.pos": v for k, v in zip(keys, (*joints, gripper))} | {"front": scene(), "wrist": scene()}
         arm = types.SimpleNamespace(latest=latest)
         engine = types.SimpleNamespace(get_action=lambda _: goal)
         same = types.SimpleNamespace(mark_front=lambda f, _: f, mark_wrist=lambda w: w)
@@ -80,6 +80,7 @@ class GiveUp(unittest.TestCase):
     def test_only_without_a_ball_and_before_the_box(self):
         table, box = (-5.0, 60.0, -20.0, 60.0, -92.0), (-35.0, 50.0, -50.0, 60.0, -92.0)
         self.assertEqual(self.ticks(table, False), 1200)
+        self.assertEqual(self.ticks(table, False, gripper=1.5), 300)  # 没抬高过，夹爪也没张开过
         self.assertIsNone(self.ticks(table, True))
         self.assertIsNone(self.ticks(box, False))
 

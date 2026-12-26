@@ -99,10 +99,36 @@ class Agent(unittest.TestCase):
     def test_a_ball_too_deep_between_the_fingers(self):
         from tests.robot.world import offset_seen_at
 
-        for x, moves in ((495, False), (511, True)):
+        for x, moves in ((490, False), (500, True)):
             with self.subTest(x):
                 self.assertTrue(self.run_agent(offsets=[offset_seen_at((x, 222))]).done, (self.report, self.texts))
                 self.assertEqual("MOVE" in self.names(), moves)
+
+    def test_a_model_that_does_not_start(self):
+        """第 2 次测试第 5 轮：模型停在球旁边。10 秒就结束这一次，下一次先抬高手臂。"""
+        self.assertTrue(self.run_agent(hovers=True).done, (self.report, self.texts))
+        self.assertEqual([r.reason for r in self.picks], [Reason.STUCK, None])
+        self.assertLess(self.picks[0].seconds, 12)
+        self.assertEqual(self.world.closings, ["held"])
+        with mock.patch.object(marked_act._Motion, "LIFT_DEG", 0.0):  # 不抬高就一直是同样的结果，用完次数叫人
+            self.run_agent(hovers=True)
+        self.assertEqual([r.reason for r in self.picks][:2], [Reason.STUCK, Reason.NOT_GRASPED])
+        self.assertFalse(self.report.done)
+
+    def test_what_is_done_gets(self):
+        """每帧两项都对，返回 True 就结束。这里只数次数，不是 Qi 要写的规则。"""
+        seen, stop_at = [], [None]
+        with mock.patch.object(marked_act, "is_done", side_effect=lambda f: seen.append(list(f)) or len(seen) == stop_at[0]):
+            self.assertTrue(self.run_agent().done, self.report)
+            usual, early, last = self.picks[0].seconds, seen[0], seen[-1]
+            stop_at[0] = 5 + next(n for n, f in enumerate(seen) if f[-1] == {"ball_in_box": True, "arm_away": True})
+            seen.clear()
+            self.assertTrue(self.run_agent().done, self.report)
+            self.assertEqual(len(seen), stop_at[0])
+        self.assertEqual(early, [{"ball_in_box": False, "arm_away": False}])
+        self.assertEqual(last[-1], {"ball_in_box": True, "arm_away": True})
+        self.assertLessEqual(max(map(len, seen)), marked_act._Motion.DONE_FRAMES)
+        self.assertLess(self.picks[0].seconds, usual)
 
     def test_a_really_empty_closing_starts_again_with_a_new_look(self):
         """夹空，球还滚开了一点。Agent 只重试一次，由规划器决定；模型每次都看不到盒子里的粉球。"""

@@ -95,3 +95,11 @@ Ten rounds were planned, 7 were run, 4 succeeded (rounds 2, 3, 4, 6). The three 
 - Round 7: the blue ball was in the box, but the program never noticed it was done. It required one joint to have moved more than 40 degrees from home, and the largest was 39.3. (The raw record says the ball was not in the box; the video shows it was.)
 
 None of the three could be traced to the new changes. **Safety:** twice a hand was near the arm while it was powered. If a ball leaves the mat, stop the arm first.
+
+### After the second test (branch `feat/stuck-and-done`, never run on the arm)
+
+Checked with recordings, simulation and the model run offline.
+
+- **The policy hovering at home (round 5)** is reproducible offline: from the home pose it plans to stay, whatever small changes are made to the picture; from a raised arm it plans to go to the ball. A try now ends after 10 s if the fingertip never rose 3 cm and the gripper never opened (`stuck`), and the next try raises the arm first. Slowest normal rise so far: 5.1 s in earlier tries, 7.4 s in the recordings. Only the plan was checked, not a real grasp.
+- **The ball sliding inwards (round 1):** in empty closings the ball was already deep when the fingers touched it. The limit `DEEPEST_PX` went from 505 to 495. Of 63 closings without a correction, x above 495 held 3 of 7, the others 53 of 56; after a correction 54 of 55 held. The limit was chosen on the same data. It would have caught the first slip of round 1, not the second.
+- **Noticing that a ball is done (round 7)** is left for Qi to write: `src/robot/my_done.py`. Both inputs were true at the end of all 56 recorded placements and never before the gripper opened. Until it is written, the old bug remains.

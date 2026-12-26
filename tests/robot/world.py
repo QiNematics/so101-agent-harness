@@ -78,9 +78,11 @@ class World:
     offsets：每次抓取时，球比“正好”的位置偏（往前，往盒子）多少 cm；最后一个一直用下去。
     slips：前几次合拢时球滑出去，夹空。
     finger：在腕部画面里画出下面那根手指，它会盖住球的一部分。形状照着 2026-12-26 第 7 轮的画面。
+    hovers：模型从起始姿势开始时，一直停在那里；手臂先抬高了，才会去夹（第 2 次测试第 5 轮）。
     """
 
-    def __init__(self, front, offsets=((0, 0),), slips=0, finger=False):
+    def __init__(self, front, offsets=((0, 0),), slips=0, finger=False, hovers=False):
+        self.hovers, self.hovering = hovers, False
         self.finger = finger
         self.before, self.after = front
         self.offsets, self.slips = list(offsets), slips
@@ -164,12 +166,17 @@ class World:
 
     def reset(self):
         self.at = STILL if self.held else 0
+        self.hovering = self.hovers and not self.held and self.arm.joints[1] > JOINTS_SEEN[0][1] - 15
+        if self.hovers and not self.held and not self.hovering:  # 从录下的动作里，最接近现在姿势的地方接着走
+            self.at = int(np.abs(PLANNED[:CLOSING, :5] - self.arm.joints).max(1).argmin())
         self.plans.append("held" if self.held else "start")
 
     def get_action(self, seen):
         self.front_seen.append(seen["front"])
+        if self.hovering:
+            return [*JOINTS_SEEN[0][:5].tolist(), 0.0]
         self.at = min(self.at + 1, len(PLANNED) - 1)
         return PLANNED[self.at].tolist()
 
     def coming(self):
-        return PLANNED[self.at + 1 : self.at + 21, 5]
+        return np.zeros(20) if self.hovering else PLANNED[self.at + 1 : self.at + 21, 5]

@@ -44,6 +44,7 @@ class Reason(str, Enum):
     NOT_PICKABLE = "not_pickable"  # 看得到，但因为别的原因现在不能抓，例如球还在动
     # 动作结束后，根据画面和夹爪判断
     NOT_GRASPED = "not_grasped"
+    STUCK = "stuck"  # 模型停在起始姿势附近，没有去夹；下一次会先抬高手臂再开始
     AT_LIMIT = "at_limit"  # 再挪就超出录制过的姿势或高度，没有合拢，手臂已经回来
     NOT_ALIGNED = "not_aligned"  # 合拢前检查一直没对准，没有合拢，手臂已经回来
     DROPPED = "dropped"

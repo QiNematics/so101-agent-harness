@@ -86,7 +86,7 @@ class PickPreconditions(Case):
             self.check(self.tools.pick_and_place("blue"), Status.REJECTED, reason)
 
     def test_the_skill_explains_a_miss_but_the_camera_decides(self):
-        for reason in (Reason.NOT_ALIGNED, Reason.AT_LIMIT):
+        for reason in (Reason.NOT_ALIGNED, Reason.AT_LIMIT, Reason.STUCK):
             self.build().skill.failure = reason, "说明"
             self.check(self.tools.pick_and_place("blue"), Status.FAILED, reason)
             self.assertEqual(self.arm.holds, 0)

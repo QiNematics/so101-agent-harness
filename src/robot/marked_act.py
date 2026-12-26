@@ -11,12 +11,15 @@ from pathlib import Path
 import numpy as np
 
 from agent.interfaces import Action, ArmState, Joints, SkillRefused, SkillStopped
-from agent.results import Color, Reason
+from agent.results import Color, Place, Reason
+from perception.balls import analyse
 
 from .checked_grasp import GraspCheck
 from .empty_box import EmptyBox
+from .grasp_check.arm import fingertip
 from .grasp_check.guard import Tick
 from .grasp_check.wrist import find
+from .my_done import is_done
 from .so101 import KEYS, So101Arm, fresh_frames
 
 TASK = "Put the marked ball into the box"
@@ -83,6 +86,7 @@ class MarkedAct:
     ):
         self.arm, self.camera, self.engine, self.home = arm, front_camera, engine, home
         self.on_look, self.make_check = on_look, make_check
+        self.stuck: set[Color] = set()  # 上一次模型没有动起来的球，下一次先抬高手臂再开始
 
     def start(self, color: Color):
         from look import FRAMES, examine, picture
@@ -99,7 +103,9 @@ class MarkedAct:
         self.engine.reset()
         # 每次抓取都从这里开始，重试也一样：重新看球、重新画圈、重新记下盒子里有哪些球要抹掉
         check = self.make_check(self.home, self.engine.reset) if self.make_check else None
-        return _Motion(self.arm, self.engine, look.target, Finished(self.home), empty, color, check)
+        lift = color in self.stuck
+        self.stuck.discard(color)
+        return _Motion(self.arm, self.engine, look.target, Finished(self.home), empty, color, check, lift, self.stuck.add)
 
 
 class _Motion:
@@ -107,6 +113,12 @@ class _Motion:
     # 145 段录制最慢 29 秒到盒子；真机上有一次第一下没夹到，模型自己第二下夹到了，32 秒到盒子，所以不能更短
     # 检查自己挪手的时间不算在内
     GIVE_UP_TICKS = 1200
+    # 模型停在起始姿势附近不动：第 2 次测试第 5 轮，同样停了 4 次。以前每一次尝试和 145 段录制，指尖都在 7.4 秒内
+    # 抬高了 3 cm，所以 10 秒还没有、夹爪也没张开过，就结束这一次。下一次先把手臂抬高：从高处看，模型会往球那边去
+    STUCK_TICKS, RISEN_CM = 300, 3.0
+    LIFT_DEG, LIFT_TICKS, LIFT_WAIT = 25.0, 45, 10  # 只动第二个关节，指尖升高约 10 cm，录制里去夹球也经过这里
+    DONE_EVERY, DONE_FRAMES = 5, 30  # 每 5 拍记一帧给 is_done，留最近 30 帧
+    AWAY_PAN = -15.0  # 底座转回到这里，手臂就不在盒子上方了；放球时在 -30 以外
 
     def __init__(
         self,
@@ -117,20 +129,36 @@ class _Motion:
         empty: EmptyBox,
         color: Color,
         check: GraspCheck | None = None,
+        lift: bool = False,
+        on_stuck: Callable[[Color], None] = lambda color: None,
     ):
         self.arm, self.engine, self.target, self.finished = arm, engine, target, finished
         self.empty, self.color, self.check = empty, color, check
         self.ticks = 0  # 模型动了多久
         self.failure = None
         self._wrist = None
+        self.lift, self.on_stuck = lift, on_stuck
+        self.lifted, self.start, self.risen = 0, None, lift
+        self.placing = 0  # 到过盒子那边以后，过了几拍
+        self.frames: deque = deque(maxlen=self.DONE_FRAMES)
 
     def next(self, state: ArmState) -> Action | None:
         from marker import mark_front, mark_wrist
 
         seen = self.arm.latest  # 工具刚刚读过，不再读一次
-        done = self.finished.update(state.joints, seen["gripper.pos"])
+        now = np.array([seen[k] for k in KEYS])
+        if self.start is None:
+            self.start = now
+        if self.lift:
+            return self._lift()
+        done = self.finished.update(state.joints, seen["gripper.pos"]) or self._put_down(now, seen["front"])
         if self.check is None or self.check.policy_moves:
             self.ticks += 1
+            self.risen = self.risen or now[5] > OPEN or fingertip(now)[2] > fingertip(self.start)[2] + self.RISEN_CM
+            if not self.risen and self.ticks > self.STUCK_TICKS:
+                self.failure = Reason.STUCK, f"模型 {self.STUCK_TICKS // 30} 秒没有动起来"
+                self.on_stuck(self.color)
+                return None
             # 球靠近盒子时，去夹它底座也会转过 BOX_PAN；有检查时，确认夹住过才算去放球
             placing = self.finished.box and (self.check is None or self.check.done)
             if done or self.ticks > self.GIVE_UP_TICKS and not placing and not state.holding:
@@ -145,6 +173,28 @@ class _Motion:
                 self.failure = self.check.failure
                 return None
         return Action(tuple(goal[:5]), goal[5])
+
+    def _lift(self) -> Action:
+        """平稳地抬高，停一下，然后让模型从这里重新开始。"""
+        self.lifted += 1
+        part = min(self.lifted / self.LIFT_TICKS, 1.0)
+        goal = self.start.copy()
+        goal[1] -= self.LIFT_DEG * part * part * (3 - 2 * part)
+        if self.lifted >= self.LIFT_TICKS + self.LIFT_WAIT:
+            self.lift = False
+            self.engine.reset()
+        return Action(tuple(goal[:5].tolist()), float(goal[5]))
+
+    def _put_down(self, now: np.ndarray, front: np.ndarray) -> bool:
+        """到过盒子那边以后，给 Qi 的 is_done 准备每一帧。"""
+        if not self.finished.box or self.check is not None and not self.check.done:
+            return False
+        self.placing += 1
+        if self.placing % self.DONE_EVERY:
+            return False
+        scene = analyse(front[..., ::-1]).scene
+        self.frames.append({"ball_in_box": scene[self.color] is Place.IN_BOX, "arm_away": bool(now[0] > self.AWAY_PAN)})
+        return is_done(list(self.frames)) is True
 
     def _checked(self, goal: list[float], seen: dict) -> list[float]:
         """模型想做的动作进去，真正要发的动作出来。检查看原来的彩色腕部画面，不是给模型的灰色画面。"""
