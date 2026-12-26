@@ -1,11 +1,12 @@
-"""选 10 个新摆法，定好顺序，写进 plan.json（第 2 次测试是 plan_2.json）。每次测试开始之前运行一次。只读录像和旧计划，不开摄像头。
+"""选 10 个新摆法，定好顺序，写进 plan.json（后面几次是 plan_2.json、plan_3.json）。每次测试开始之前运行一次。只读录像和旧计划，不开摄像头。
 
-用法：make_plan.py 2
+用法：make_plan.py 3
 
 - 每一轮近、中、远（离底座转轴 25.5–29.5、30.5–34.5、35.5–39 cm）各一个球。
   六种颜色搭配先各用一次，再加四种，所以每种颜色在每个区域是 3 或 4 次。
-- 不用以前的摆法：和录制过的、以前测试用过的、在 Agent 里试过的摆法比，三个球平均至少差 2 cm，第 2 次测试 1.7 cm（颜色随便配）。
-- 每个球离以前测试和调试用过的每个球的位置至少 0.7 cm，第 2 次 0.4 cm。
+- 不用以前的摆法：和录制过的、以前测试用过的、在 Agent 里试过的摆法比，三个球平均至少差 2 cm，第 2、3 次测试 1.7 cm（颜色随便配）。
+- 每个球离以前测试和调试用过的每个球的位置至少 0.7 cm，第 2、3 次 0.4 cm。
+- 从第 3 次起，球不放在夹爪停放的地方（REST）：手臂每次回家都要停在那里，会碰到还没收的球。
 - 球和球至少隔 6 cm，都在录制过的范围里。所以这个测试不包括贴在一起的球和范围外的球。
 """
 
@@ -25,11 +26,17 @@ from pose import find_camera, to_table  # noqa: E402
 
 ROUNDS = 10
 TEST = sys.argv[1] if len(sys.argv) > 1 else "1"
-FILES = {"1": "plan.json", "2": "plan_2.json"}
+FILES = {"1": "plan.json", "2": "plan_2.json", "3": "plan_3.json"}
 SEED = 20261226 + int(TEST)
 # 能用的地方不大，第 1 次测试以后空位更少，所以第 2 次的要求放低一点。cm
-LAYOUT_CM, BALL_CM = {"1": (2.0, 0.7), "2": (1.7, 0.4)}[TEST]
+LAYOUT_CM, BALL_CM = {"1": (2.0, 0.7), "2": (1.7, 0.4), "3": (1.7, 0.4)}[TEST]
+# x 从、到，y 从、到，cm。球心在这个范围外，夹爪回家和停放时离球大约 0.7 cm 以上（按 SO-101 的外形算）
+REST = (0.0, 31.25, -2.0, 6.25) if TEST >= "3" else None
 COLORS = old.COLORS
+
+
+def in_rest(p) -> bool:
+    return REST is not None and REST[0] < p[0] < REST[1] and REST[2] < p[1] < REST[3]
 
 
 def planned(file: Path) -> list:
@@ -69,7 +76,7 @@ def main() -> None:
     for name, file in FILES.items():
         if name < TEST:
             tests += planned(HERE / file)
-    folders = sorted(RUNS.glob("2*")) + [f for n in ("tries", "tries_checked", "tries_retry") for f in sorted((THREE_BALLS / n).glob("2*_*"))]
+    folders = sorted(RUNS.glob("2*")) + sorted((RUNS.parent / "round_test_2").glob("*/runs/2*")) + [f for n in ("tries", "tries_checked", "tries_retry") for f in sorted((THREE_BALLS / n).glob("2*_*"))]
     hand = np.array(filmed([f for f in folders if (f / "video.mp4").exists()]), float).reshape(-1, 3, 2)
     whole = hand[~np.isnan(hand).any((1, 2))]
     extra = planned(THREE_BALLS / "extra/plan_extra.json")
@@ -80,7 +87,7 @@ def main() -> None:
 
     rng = np.random.default_rng(SEED)
     grid = np.array([[x, y] for x in np.arange(24, 45, 0.25) for y in np.arange(-6, 20, 0.25)])
-    grid = np.array([p for p in grid if old.allowed(p) and np.linalg.norm(spots - p, axis=1).min() >= BALL_CM])
+    grid = np.array([p for p in grid if old.allowed(p) and not in_rest(p) and np.linalg.norm(spots - p, axis=1).min() >= BALL_CM])
     far = np.linalg.norm(grid - old.AXIS, axis=1)
     zone = [grid[(far >= a) & (far <= b)] for a, b in old.REGIONS.values()]
     print("possible places near / middle / far:", *map(len, zone))

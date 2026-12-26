@@ -123,7 +123,7 @@ class Frozen(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     r.still_frozen()
                 now = r.prints()
-                for part in ("src/agent/retry.py", "my_rule.py", "rules.py", "plan_2.json", "model.safetensors", "formal/place.py"):
+                for part in ("src/agent/retry.py", "my_rule.py", "rules.py", "plan_3.json", "model.safetensors", "formal/place.py"):
                     self.assertTrue(any(k.endswith(part) for k in now), part)
                 file.write_text(json.dumps({"sha256": now}))
                 r.still_frozen()

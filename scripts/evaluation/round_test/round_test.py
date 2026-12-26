@@ -22,9 +22,9 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT, THREE_BALLS = HERE.parents[2], Path.home() / "three_balls"
-# 第 1 次测试（2026-12-26，标签 round-test-2026-12-26）和第 2 次测试的计划、冻结和成绩分开放
-TEST = os.environ.get("ROUND_TEST", "2")
-END = {"1": "", "2": "_2"}[TEST]
+# 每次测试的计划、冻结和成绩分开放。第 1 次：标签 round-test-2026-12-26；第 2 次：round-test-2，停在第 7 轮；现在是第 3 次
+TEST = os.environ.get("ROUND_TEST", "3")
+END = {"1": "", "2": "_2", "3": "_3"}[TEST]
 FOLDER = Path(os.environ.get("ROUND_FOLDER", ROOT / f"outputs/round_test{END}"))
 FREEZE = Path(os.environ.get("ROUND_FREEZE", HERE / f"freeze{END}.json"))
 PLAN = HERE / f"plan{END}.json"
