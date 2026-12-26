@@ -41,7 +41,8 @@ def load(color: str):
 
 
 TAPES = {c: load(c) for c in ("pink", "blue", "green")}
-world = {"color": "pink", "at": 0, "result": "ok", "dead": False, "held": False, "open": False, "joints": TAPES["pink"][1][0]}
+ORDER = os.environ.get("ORDER", "pink blue green").split()
+world = {"color": ORDER[0], "at": 0, "result": "ok", "dead": False, "held": False, "open": False, "joints": TAPES["pink"][1][0]}
 RGB = {"pink": (230, 80, 140), "blue": (40, 90, 200), "green": (60, 170, 80)}
 
 
@@ -110,7 +111,7 @@ class Tape:
     """代替 ActEngine：依次给出录像里的关节。"""
 
     def __init__(self, _checkpoint, _robot, _device):
-        self.colors = iter(os.environ.get("ORDER", "pink blue green").split())
+        self.colors = iter(ORDER)
         self.left = list(PLAN)
 
     def warm_up(self) -> None:

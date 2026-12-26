@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from collections import Counter
+from itertools import permutations
 from pathlib import Path
 from unittest import mock
 
@@ -14,7 +15,7 @@ HERE = Path(__file__).resolve().parents[2] / "scripts/evaluation/round_test"
 sys.path.insert(0, str(HERE))
 import round_test as r  # noqa: E402
 
-PLAN = json.loads((HERE / "plan.json").read_text())
+PLAN = json.loads(r.PLAN.read_text())
 ROUNDS = {k: v for k, v in PLAN["layouts"].items() if k != r.PRACTICE}
 
 
@@ -30,9 +31,18 @@ class Plan(unittest.TestCase):
         for v in PLAN["layouts"].values():
             p = np.array(list(v["balls_cm"].values()))
             self.assertGreaterEqual(min(np.linalg.norm(p[a] - p[b]) for a, b in ((0, 1), (0, 2), (1, 2))), 6)
-            self.assertGreaterEqual(v["nearest_known_layout_cm"], 2)
+            self.assertGreaterEqual(v["nearest_known_layout_cm"], 1.7)
         count = Counter((c, g) for v in ROUNDS.values() for c, g in v["region"].items())
         self.assertEqual(set(count.values()), {3, 4})
+
+
+    def test_not_the_layouts_of_the_first_test(self):
+        first = json.loads((HERE / "plan.json").read_text())["layouts"]
+        old = np.array([list(v["balls_cm"].values()) for v in first.values()])
+        for v in PLAN["layouts"].values():
+            p = np.array(list(v["balls_cm"].values()))
+            away = min(np.linalg.norm(o[list(q)] - p, axis=1).mean() for o in old for q in permutations(range(3)))
+            self.assertGreaterEqual(away, 1.7)
 
 
 class Counting(unittest.TestCase):
@@ -97,7 +107,7 @@ class Frozen(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     r.still_frozen()
                 now = r.prints()
-                for part in ("src/agent/retry.py", "my_rule.py", "rules.py", "plan.json", "model.safetensors", "formal/place.py"):
+                for part in ("src/agent/retry.py", "my_rule.py", "rules.py", "plan_2.json", "model.safetensors", "formal/place.py"):
                     self.assertTrue(any(k.endswith(part) for k in now), part)
                 file.write_text(json.dumps({"sha256": now}))
                 r.still_frozen()

@@ -22,15 +22,19 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT, THREE_BALLS = HERE.parents[2], Path.home() / "three_balls"
-FOLDER = Path(os.environ.get("ROUND_FOLDER", ROOT / "outputs/round_test"))
-FREEZE = Path(os.environ.get("ROUND_FREEZE", HERE / "freeze.json"))
-PLAN = HERE / "plan.json"
+# 第 1 次测试（2026-12-26，标签 round-test-2026-12-26）和第 2 次测试的计划、冻结和成绩分开放
+TEST = os.environ.get("ROUND_TEST", "2")
+END = {"1": "", "2": "_2"}[TEST]
+FOLDER = Path(os.environ.get("ROUND_FOLDER", ROOT / f"outputs/round_test{END}"))
+FREEZE = Path(os.environ.get("ROUND_FREEZE", HERE / f"freeze{END}.json"))
+PLAN = HERE / f"plan{END}.json"
 sys.path[:0] = [str(HERE), str(THREE_BALLS / "formal")]
 import rules  # noqa: E402
 
 NAMES = {"pink": "粉球", "blue": "蓝球", "green": "绿球"}
 REGIONS = {"near": "近", "middle": "中", "far": "远"}
 PRACTICE = "练习"
+SEVEN = "第7轮"  # 单独试第 1 次测试里失败的那个绿球，不算成绩
 # 没有正常收完时，人选的原因。值是它属于哪一类
 OUTSIDE, CAMERA, SYSTEM = "外来的意外", "摄像头自己断开", "系统自己的问题"
 CAUSES = {
@@ -329,6 +333,21 @@ def run_round(plan: dict, folder: Path, setup: dict, name: str, title: str, view
         signal.signal(signal.SIGINT, before)
 
 
+def try_seven(folder: Path, setup: dict, view) -> None:
+    """粉球和蓝球先放进盒子，绿球放在第 1 次测试第 7 轮的位置，只收绿球，逐步模式。"""
+    print("\n===== 单独试第 7 轮的绿球，不算成绩 =====\n先把粉球和蓝球放进盒子，手臂放在起始姿势。再把绿球放进圈，变绿以后手移开，按 Enter。")
+    goal = json.loads((HERE / "plan.json").read_text())["layouts"]["7"]["balls_cm"]["green"]
+    if view("第 7 轮的绿球（粉球和蓝球在盒子里）", np.array(setup["camera"]), np.array(setup["things"]), {"green": goal}) is None:
+        raise SystemExit("窗口关了，没有开始。")
+    plan = json.loads(PLAN.read_text())
+    before = signal.signal(signal.SIGINT, lambda *_: None)
+    try:
+        subprocess.run(["bash", str(ROOT / "scripts/run_agent.sh"), "绿", "--step", "--model", plan["model"], "--checkpoint",
+                        str(plan["checkpoint"]), "--output", str(folder / "runs")], check=False)  # fmt: skip
+    finally:
+        signal.signal(signal.SIGINT, before)
+
+
 def window(title, camera=None, things=None, layout=None):
     """正式测试的摆球画面，只改了准备画面里的一句话。"""
     import place
@@ -354,8 +373,12 @@ def main(view=window) -> None:
         return freeze()
     if what == ["统计"]:
         return print(summary(plan, FOLDER))
-    if what not in ([], [PRACTICE]):
-        raise SystemExit("用法：run_round_test.sh，后面可以加 练习、统计 或 冻结。")
+    if what not in ([], [PRACTICE], [SEVEN]):
+        raise SystemExit("用法：run_round_test.sh，后面可以加 第7轮、练习、统计 或 冻结。")
+    if what == [SEVEN]:
+        folder = FOLDER / "seven"
+        (folder / "runs").mkdir(parents=True, exist_ok=True)
+        return try_seven(folder, prepare(folder, view), view)
     practice = what == [PRACTICE]
     folder = FOLDER / "practice" if practice else FOLDER
     if not practice:

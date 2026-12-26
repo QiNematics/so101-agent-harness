@@ -1,0 +1,260 @@
+{
+ "seed": 20261228,
+ "model": "act_marked_v2",
+ "checkpoint": 100000,
+ "layouts": {
+  "1": {
+   "balls_cm": {
+    "pink": [
+     29.0,
+     7.0
+    ],
+    "blue": [
+     39.75,
+     10.5
+    ],
+    "green": [
+     34.75,
+     5.0
+    ]
+   },
+   "region": {
+    "pink": "near",
+    "green": "middle",
+    "blue": "far"
+   },
+   "nearest_known_layout_cm": 1.8,
+   "nearest_test_ball_cm": 0.5
+  },
+  "2": {
+   "balls_cm": {
+    "pink": [
+     37.75,
+     12.25
+    ],
+    "blue": [
+     29.0,
+     4.5
+    ],
+    "green": [
+     34.75,
+     2.5
+    ]
+   },
+   "region": {
+    "blue": "near",
+    "green": "middle",
+    "pink": "far"
+   },
+   "nearest_known_layout_cm": 1.9,
+   "nearest_test_ball_cm": 0.5
+  },
+  "3": {
+   "balls_cm": {
+    "pink": [
+     32.75,
+     0.5
+    ],
+    "blue": [
+     33.25,
+     9.5
+    ],
+    "green": [
+     39.25,
+     3.5
+    ]
+   },
+   "region": {
+    "pink": "near",
+    "blue": "middle",
+    "green": "far"
+   },
+   "nearest_known_layout_cm": 1.7,
+   "nearest_test_ball_cm": 0.4
+  },
+  "4": {
+   "balls_cm": {
+    "pink": [
+     29.75,
+     5.75
+    ],
+    "blue": [
+     38.0,
+     3.25
+    ],
+    "green": [
+     38.0,
+     10.5
+    ]
+   },
+   "region": {
+    "pink": "near",
+    "blue": "middle",
+    "green": "far"
+   },
+   "nearest_known_layout_cm": 1.8,
+   "nearest_test_ball_cm": 0.4
+  },
+  "5": {
+   "balls_cm": {
+    "pink": [
+     41.75,
+     5.5
+    ],
+    "blue": [
+     36.0,
+     11.5
+    ],
+    "green": [
+     32.75,
+     3.5
+    ]
+   },
+   "region": {
+    "green": "near",
+    "blue": "middle",
+    "pink": "far"
+   },
+   "nearest_known_layout_cm": 1.8,
+   "nearest_test_ball_cm": 0.5
+  },
+  "6": {
+   "balls_cm": {
+    "pink": [
+     34.0,
+     7.0
+    ],
+    "blue": [
+     40.25,
+     7.25
+    ],
+    "green": [
+     27.0,
+     11.5
+    ]
+   },
+   "region": {
+    "green": "near",
+    "pink": "middle",
+    "blue": "far"
+   },
+   "nearest_known_layout_cm": 1.8,
+   "nearest_test_ball_cm": 0.5
+  },
+  "7": {
+   "balls_cm": {
+    "pink": [
+     38.75,
+     6.75
+    ],
+    "blue": [
+     30.5,
+     4.25
+    ],
+    "green": [
+     36.0,
+     1.25
+    ]
+   },
+   "region": {
+    "blue": "near",
+    "green": "middle",
+    "pink": "far"
+   },
+   "nearest_known_layout_cm": 1.8,
+   "nearest_test_ball_cm": 0.5
+  },
+  "8": {
+   "balls_cm": {
+    "pink": [
+     36.5,
+     7.5
+    ],
+    "blue": [
+     30.5,
+     9.5
+    ],
+    "green": [
+     41.0,
+     11.75
+    ]
+   },
+   "region": {
+    "blue": "near",
+    "pink": "middle",
+    "green": "far"
+   },
+   "nearest_known_layout_cm": 1.8,
+   "nearest_test_ball_cm": 0.5
+  },
+  "9": {
+   "balls_cm": {
+    "pink": [
+     35.25,
+     9.25
+    ],
+    "blue": [
+     41.75,
+     7.5
+    ],
+    "green": [
+     27.75,
+     9.0
+    ]
+   },
+   "region": {
+    "green": "near",
+    "pink": "middle",
+    "blue": "far"
+   },
+   "nearest_known_layout_cm": 1.8,
+   "nearest_test_ball_cm": 0.6
+  },
+  "10": {
+   "balls_cm": {
+    "pink": [
+     36.25,
+     3.5
+    ],
+    "blue": [
+     31.25,
+     7.25
+    ],
+    "green": [
+     41.5,
+     9.5
+    ]
+   },
+   "region": {
+    "blue": "near",
+    "pink": "middle",
+    "green": "far"
+   },
+   "nearest_known_layout_cm": 1.7,
+   "nearest_test_ball_cm": 0.5
+  },
+  "练习": {
+   "balls_cm": {
+    "pink": [
+     30.75,
+     2.5
+    ],
+    "blue": [
+     33.5,
+     11.0
+    ],
+    "green": [
+     39.75,
+     8.75
+    ]
+   },
+   "region": {
+    "pink": "near",
+    "blue": "middle",
+    "green": "far"
+   },
+   "nearest_known_layout_cm": 1.7,
+   "nearest_test_ball_cm": 0.4
+  }
+ }
+}

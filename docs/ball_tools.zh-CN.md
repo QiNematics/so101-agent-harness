@@ -393,3 +393,5 @@ scripts/test_without_hardware.sh -p "sim_run*.py"
 354 次合拢里只有 5 次大于 505，其中 2 次夹空就是成功率测试里的那两次，所以这个线索是看了结果才找到的，证据不强。原来允许到 517，只来自一段录制。改小的代价也小：最多多走一两小步。
 
 **留给 Qi 写的一小块：** `scripts/evaluation/closings/my_count.py`，自己数出上面这张表。
+
+**重测的准备（第 2 次测试）：** 摆法在 `plan_2.json`，规则不变，成绩存在 `outputs/round_test_2`，和第 1 次分开。能用的地方不大，所以这次的摆法和以前的三个球平均至少差 1.7 厘米（第 1 次是 2 厘米）；单个球可能离以前的某个位置只有 0.4 厘米。先用 `run_round_test.sh 第7轮` 单独试上次失败的绿球，没问题再冻结。看第 1 次的成绩：`ROUND_TEST=1 bash scripts/run_round_test.sh 统计`。

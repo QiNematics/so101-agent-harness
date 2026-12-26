@@ -30,7 +30,7 @@ class Program:
         env = os.environ | {
             "ARM_ENV": str(folder / "env.sh"), "EVENTS": str(folder / "events"), "PLAN": plan, "VIEWS": str(views),
             "ENTRY": str(ROOT / "tests/robot/sim_entry.py"), "ROUND_ENTRY": str(Path(__file__).with_name("sim_round_entry.py")),
-            "ROUND_FOLDER": str(folder / "rounds"), "ROUND_FREEZE": str(folder / "freeze.json"), "PYTHONUNBUFFERED": "1", "OMP_NUM_THREADS": "2",
+            "ROUND_FOLDER": str(folder / "rounds"), "ROUND_FREEZE": str(folder / "freeze.json"), "ORDER": "green blue pink" if "第7轮" in args else "pink blue green", "PYTHONUNBUFFERED": "1", "OMP_NUM_THREADS": "2",
         }  # fmt: skip
         env.pop("DISPLAY", None)
         self.process = subprocess.Popen(["bash", str(ROOT / "scripts/run_round_test.sh"), *args], stdin=subprocess.PIPE,
@@ -71,6 +71,15 @@ class Rounds(unittest.TestCase):
         p = Program(self.folder)
         p.wait("还没有冻结")
         self.assertFalse((self.folder / "events").exists())
+
+    def test_round_seven_alone(self):
+        p = Program(self.folder, "第7轮", plan="ok")
+        p.wait(r"\[画面\] 准备")
+        p.wait(r"\[画面\] 第 7 轮的绿球")
+        p.answer("要收：绿球，每个最多试 4 次，检查每次挪手之前等你按 Enter[\\s\\S]*也会停", "")
+        p.wait("收好了")
+        p.process.wait(60)
+        self.assertFalse((self.folder / "rounds/results.csv").exists())
 
     def test_two_rounds_with_a_break(self):
         (self.folder / "freeze.json").write_text(json.dumps({"sha256": round_test.prints()}))
