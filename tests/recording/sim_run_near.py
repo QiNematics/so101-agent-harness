@@ -64,7 +64,7 @@ class Run(old.Run):
         old.HERE = shell
         plan = {"seed": 0, "check_after": 1, "episodes": SLOTS}
         super().__init__(folder, world, *args, plan=plan, ARM_ENV=str(folder / "env.sh"), NEAR_DATA=str(folder / "data"),
-                         EXTRA_ENTRY=str(ROOT / "tests/recording/sim_near.py"), NEAR_PLAN=str(folder / "plan.json"), WORK=str(WORK),
+                         EXTRA_ENTRY=str(ROOT / "tests/recording/sim_near.py"), NEAR_PLAN=env.pop("NEAR_PLAN_REAL", str(folder / "plan.json")), WORK=str(WORK),
                          HF_DATASETS_CACHE=str(WORK / "cache"), **env)  # fmt: skip
 
     def way(self, slot: dict, sideways: float) -> None:
@@ -125,6 +125,18 @@ class Recording(unittest.TestCase):
         note = json.loads((folder / f"data/{record_near.NAME}_marks/episode_001.json").read_text())
         self.assertLess(note["way_down"]["beside_when_low_cm"], 1.0)
         self.assertEqual({p.name for p in (folder / "data").iterdir()}, {record_near.NAME, f"{record_near.NAME}_marks"})
+
+    def test_the_real_plan_starts(self):
+        """真的 30 段计划：启动检查通过，走到第一次摆球，再停下。"""
+        folder = WORK / "real"
+        real = str(ROOT / "scripts/recording/near/plan_near.json")
+        run = Run(folder, {"episode": old.EPISODE["pink"], "leader": old.REST}, NEAR_PLAN_REAL=real)
+        self.addCleanup(run.close)
+        run.begin()
+        self.assertIn("第 1/30 段", run.text)
+        run.key("q")
+        run.wait("已经录了 0/30 段")
+        run.finish()
 
     def test_never_writes_into_an_old_dataset(self):
         with unittest.mock.patch.dict(os.environ, DATA_ROOT=str(THREE / "data/so101_three_balls_extra"), CHECKED="no"):

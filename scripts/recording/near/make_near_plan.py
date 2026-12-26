@@ -16,6 +16,7 @@
 import json
 import os
 import sys
+from itertools import permutations
 from pathlib import Path
 
 import numpy as np
@@ -25,6 +26,7 @@ sys.path.insert(0, str(THREE_BALLS / "formal"))
 from make_plan import COLORS, allowed, apart  # noqa: E402
 
 SEED, TEST_CM, INSIDE, OUTSIDE = 20261227, 0.7, 12, 4
+LAYOUT_CM = 2.0  # 三个球平均离对比的摆法至少这么远，颜色随便配。录制时要求 1.0，球又可以摆偏 1.0，所以是 2.0
 REST_TEST = ((0.0, 31.25), (-2.0, 6.25))  # 对比时球不放在这里，和第 3 次成功率测试一样
 DATA = Path(os.environ.get("NEAR_DATA", THREE_BALLS / "data")) / "so101_three_balls_near"
 
@@ -57,6 +59,32 @@ def cm(balls: dict) -> dict:
     return {c: np.round(balls[c], 2).tolist() for c in COLORS}
 
 
+def too_like(balls: dict, tests: dict) -> bool:
+    """和对比的某个摆法太像。"""
+    mine = np.array([balls[c] for c in COLORS])
+    theirs = np.array([[p["balls_cm"][c] for c in COLORS] for p in tests["pairs"]])
+    return min(np.linalg.norm(theirs[:, list(o)] - mine, axis=-1).mean(-1).min() for o in permutations(range(3))) < LAYOUT_CM
+
+
+def separate(plan: dict, tests: dict, others: np.ndarray) -> None:
+    """太像的摆法：要录的球不动，只把陪着的球挪开。别的摆法不变。"""
+    rng = np.random.default_rng(SEED + 1)
+    for number in sorted({e["layout"] for e in plan["episodes"]}):
+        same = [e for e in plan["episodes"] if e["layout"] == number]
+        if not too_like(same[0]["balls_cm"], tests):
+            continue
+        keep = {e["color"]: np.array(e["balls_cm"][e["color"]]) for e in same}
+        for _ in range(500):
+            balls = fill(keep, others, rng)
+            if balls and not too_like(balls, tests):
+                break
+        else:
+            raise SystemExit(f"摆法 {number} 和对比的太像，挪不开。")
+        for e in same:
+            e["balls_cm"] = cm(balls)
+        print(f"摆法 {number} 和对比的太像，已经挪开陪着的球")
+
+
 def compare_plan(inside: np.ndarray, outside: np.ndarray, rng) -> dict:
     places = [("补录范围里", p) for p in spread(inside, INSIDE, rng)] + [("别处", p) for p in spread(outside, OUTSIDE, rng)]
     others, pairs = np.concatenate([inside, outside]), []
@@ -83,7 +111,7 @@ def wanted(areas: list, rng) -> list:
     return [result[i] for i in rng.permutation(len(result))]
 
 
-def near_plan(areas: list, pools: list, others: np.ndarray, tests: np.ndarray, rng) -> dict:
+def near_plan(areas: list, pools: list, others: np.ndarray, rng) -> dict:
     todo, used, layouts = wanted(areas, rng), [], []
     while todo:
         n, color, holdout = todo.pop(0)
@@ -135,7 +163,8 @@ def main() -> None:
         print(f"{a['name']}：可以放的地方 {len(pool) / 16:.0f} 平方厘米，录 {a['episodes']} 段")
         if len(pool) < 16:
             raise SystemExit("这个范围里能放球的地方太小。")
-    plan = near_plan(areas, pools, grid[free], at, rng)
+    plan = near_plan(areas, pools, grid[free], rng)
+    separate(plan, tests, grid[free])
     near.write_text(json.dumps(plan, indent=1, ensure_ascii=False) + "\n")
     compare.write_text(json.dumps(tests, indent=1, ensure_ascii=False) + "\n")
     print(f"写好了：补录 {len(plan['episodes'])} 段，{plan['episodes'][-1]['layout']} 个摆法；对比 {len(tests['pairs'])} 对")

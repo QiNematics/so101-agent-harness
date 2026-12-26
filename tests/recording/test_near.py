@@ -12,6 +12,7 @@ NEAR = Path(__file__).resolve().parents[2] / "scripts/recording/near"
 sys.path.insert(0, str(NEAR))
 import compare_rules as rules  # noqa: E402
 import make_near_plan as maker  # noqa: E402
+import record_near  # noqa: E402
 
 PLAN, COMPARE = (json.loads((NEAR / f"plan_{n}.json").read_text()) for n in ("near", "compare"))
 SETTING = json.loads((NEAR / "areas.json").read_text())
@@ -45,6 +46,21 @@ class Plans(unittest.TestCase):
                 self.assertTrue(maker.allowed(np.array(q)))
                 self.assertFalse(maker.within(q, *(SETTING["gripper_rests"][k] for k in "xy")), r)
             self.assertTrue(maker.apart(np.array(list(r["balls_cm"].values()))), r)
+
+    def test_the_recorder_accepts_every_episode(self):
+        """录制程序启动时的那条检查，用真的两份计划。"""
+        rx = record_near.rx
+        names = ("FORMAL", "FORMAL_BALL_CM", "FORMAL_LAYOUT_CM", "Recorder", "banner")
+        before = {n: getattr(rx, n) for n in names}
+        try:
+            record_near.prepare()
+            self.assertGreaterEqual(maker.LAYOUT_CM, rx.FORMAL_LAYOUT_CM + record_near.rx.place.NEAR_CM)  # 摆偏了也不会被拒绝
+            for n, r in enumerate(PLAN["episodes"], 1):
+                self.assertFalse(maker.too_like(r["balls_cm"], COMPARE), n)
+                self.assertIsNone(rx.like_formal(np.array([r["balls_cm"][c] for c in rx.NAMES])), n)
+        finally:
+            for n, v in before.items():
+                setattr(rx, n, v)
 
     def test_compare_plan(self):
         rows = COMPARE["pairs"]

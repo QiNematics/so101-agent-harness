@@ -76,7 +76,7 @@ class Recorder(rx.Recorder):
 def prepare() -> None:
     pairs = json.loads(Path(os.environ.get("NEAR_COMPARE", HERE / "plan_compare.json")).read_text())["pairs"]
     rx.FORMAL = np.array([[p["balls_cm"][c] for c in rx.NAMES] for p in pairs])
-    rx.FORMAL_BALL_CM, rx.FORMAL_LAYOUT_CM = 0.0, 1.0  # 单个球在做计划时已经避开了
+    rx.FORMAL_BALL_CM, rx.FORMAL_LAYOUT_CM = 0.0, 1.0  #  单个球在做计划时已经避开了
     rx.Recorder = Recorder
     rx.print = lambda *a, **k: builtins.print(*map(words, a), **k)
     banner = rx.banner
