@@ -313,7 +313,7 @@ def finish(robot, arm: So101Arm, tools: BallTools, home, log: Log, person: Perso
         if answer == "":
             tools.unlock()
             log(tools.go_home())
-    release(robot)
+    log.write({"release": release(robot)})
 
 
 def main(make_engine=ActEngine, make_robot=build_robot) -> int:
@@ -467,14 +467,16 @@ def leave(robot, arm, person: Person) -> None:
     release(robot)
 
 
-def release(robot) -> None:
-    """松力并关串口。相机由 main() 关。"""
+def release(robot) -> str:
+    """松力并关串口，返回发生了什么。相机由 main() 关。"""
     off = robot.config.disable_torque_on_disconnect
     try:
         robot.bus.disconnect(off)
-        say("手臂已经松力并断开。" if off else "手臂停在原处，还有力。先扶住它再断电。")
+        text = "手臂已经松力并断开。" if off else "手臂停在原处，还有力。先扶住它再断电。"
     except Exception as e:
-        say(f"松力的指令没有发出去，手臂可能还有力。扶住它再断电。（{e}）")
+        text = f"松力的指令没有发出去，手臂可能还有力。扶住它再断电。（{e}）"
+    say(text)
+    return text
 
 
 if __name__ == "__main__":

@@ -53,4 +53,6 @@ The wrist-camera check from `~/three_balls` now sits between the model and the a
 - **Empty closings:** in 74 recorded first closings without the check, all 22 misses were recognised and 5 of 52 held balls were called empty. The position limits were widened by 12 pixels because of that, on the same data.
 - **Turning the hand by 90 degrees for touching balls** is not built. The joint has room, but the hand is tilted beyond about 26-30 cm from the base, so one finger would reach the table first.
 
-**First run on the arm** (2026-12-26 15:52, blue ball only, pink already in the box, step mode): in the box on the first try, 44.5 s. The model stopped with the ball outside the fingers; the check went over the ball and grasped it. No retry was needed. One success, not a success rate.
+**First run on the arm** (2026-12-26 15:52, blue ball only, pink already in the box, step mode): in the box on the first try, 44.5 s. The model stopped with the ball outside the fingers; the check went over the ball and grasped it. No retry was needed.
+
+**Three balls with the check** (15:55, step mode): all three in the box on the first try, 99 s. The check moved the hand in two small steps for blue and let pink and green close at once. A retry after a real miss is still untested on the arm. These are single successes, not a success rate.

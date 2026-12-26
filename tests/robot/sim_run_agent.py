@@ -97,6 +97,7 @@ class WholeRun(unittest.TestCase):
         self.assertEqual(picks, [("ok", None), ("failed", "not_grasped"), ("ok", None), ("ok", None)])
         self.assertEqual([x["ball"] for x in r.log if x.get("check") == "grasped?"], [True, False, True, True])
         self.assertEqual(r.events[-2:], ["TORQUE off", "PORT closed"])
+        self.assertIn("已经松力", r.log[-1]["release"])
         self.assertLess(np.abs(r.goals[-1][:5] - r.goals[0][:5]).max(), 1.5)  # 松力时在起始姿势
         self.assertLessEqual(np.abs(np.diff(r.goals[:, :5], axis=0)).max(), 15.01)
 
