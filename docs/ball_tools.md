@@ -109,3 +109,7 @@ Checked with recordings, simulation and the model run offline.
 ### Third test (prepared)
 
 Same rules, ten new layouts in `plan_3.json`, results in `outputs/round_test_3`. New limit: no ball where the gripper rests at home (x < 31.25, y from -2 to 6.25 cm). That limit was set after seeing the earlier problems, so the result holds only outside that place and is not pooled with the earlier tests. All ten rounds are to be run before looking at the score.
+
+**Result (2026-12-26, all ten rounds):** 8 of 10 rounds, 28 of 30 balls at the first try, none saved by a retry. Both failures were a green ball near the base on the side away from the box, touched by the lower finger. Raising the arm first was never needed.
+
+Near the base and away from the box (x < 34.5, y < 8.5) the first grasp with the check held 26 of 34, elsewhere 79 of 82 (p = 0.002, but the area was drawn after seeing the failures). The hand goes 0.6 cm too far there, 0.1 cm elsewhere. There are fewer recordings there (8.8 against 12.4 per 10 cm2). Colour is not the reason: changing only the ball's colour in 65 pictures moves the plan by 0.2 cm. That more recordings would help is a guess to be tested.
