@@ -85,3 +85,13 @@ The 9/10 belongs to the tag `round-test-2026-12-26`. Two changes since, from rec
 **Second test, prepared, not frozen:** new layouts in `plan_2.json`, same rules, results kept apart in `outputs/round_test_2`. Free space is getting short, so layouts differ from all earlier ones by at least 1.7 cm per ball on average (2 cm in the first test). `run_round_test.sh 第7轮` first repeats only the ball that failed, step by step.
 
 **The front camera was adjusted slightly before the second test** (2026-12-26, evening) and the program changed too, so the two results are reported apart and must not be pooled into 20 rounds. `pressed.py` additionally counts how often a finger lay on the ball (more than 1 cm off) and how often the check saved it: 3 and 2 in the first test. It does not affect success or failure.
+
+### Second test: stopped after 7 rounds, no official success rate
+
+Ten rounds were planned, 7 were run, 4 succeeded (rounds 2, 3, 4, 6). The three failures were understood and call for program changes, so Qi decided not to run the last three. **The decision to stop was made after seeing results, so 4/7 is not a success rate and must not be pooled or compared with the 9/10.** Tested version: tag `round-test-2`. Rounds: `docs/experiments/round_test/2026-12-26_test2_stopped.csv`.
+
+- Round 1: the pink ball slid towards the root of the gripper while it closed and was squeezed out, twice; the second time it left the mat. Qi put it back by hand, which counts as a failure.
+- Round 5: the policy hovered next to the green ball and never opened the gripper, four times in the same way.
+- Round 7: the blue ball was in the box, but the program never noticed it was done. It required one joint to have moved more than 40 degrees from home, and the largest was 39.3. (The raw record says the ball was not in the box; the video shows it was.)
+
+None of the three could be traced to the new changes. **Safety:** twice a hand was near the arm while it was powered. If a ball leaves the mat, stop the arm first.
