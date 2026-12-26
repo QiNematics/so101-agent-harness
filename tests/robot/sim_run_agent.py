@@ -121,6 +121,27 @@ class WholeRun(unittest.TestCase):
         r.wait("收好了", 60)
         self.assertEqual(r.end(), 0, r.text)
 
+    def test_miss_first(self):
+        r = Run("粉", "--step", "--miss-first", PLAN="miss ok")  # miss：前方画面里球留在原处
+        r.wait("【测试】第一次会在球的上方故意夹空")
+        r.wait("运行时按 (Enter|Ctrl)")
+        r.type()
+        r.wait("故意夹空）")
+        time.sleep(1)
+        r.type()
+        r.wait("里面没有球")
+        r.wait("收好了", 90)
+        self.assertEqual(r.end(), 0, r.text)
+        picks = [(x["status"], x["reason"]) for x in r.log if x.get("tool") == "pick_and_place"]
+        self.assertEqual(picks, [("failed", "not_grasped"), ("ok", None)])
+        self.assertTrue(r.log[0]["test_miss_first"])
+
+    def test_miss_first_needs_step_and_one_colour(self):
+        for args in (["粉", "--miss-first"], ["--step", "--miss-first"], ["粉", "蓝", "--step", "--miss-first"]):
+            r = Run(*args)
+            self.assertEqual(r.end(), 2, r.text)
+            self.assertEqual(r.events, [])
+
     def test_step_by_step_enter_at_another_time_stops(self):
         r = Run("粉", "--step", PLAN="short")
         r.begin()

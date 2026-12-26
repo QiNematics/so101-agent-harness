@@ -328,6 +328,7 @@ def main(make_engine=ActEngine, make_robot=build_robot) -> int:
     parser.add_argument("--mark", type=Path, default=THREE_BALLS / "mark", help="标球程序的文件夹")
     parser.add_argument("--output", type=Path, default=ROOT / "outputs/agent_runs")
     parser.add_argument("--look", action="store_true", help="只看画面，不连接手臂")
+    parser.add_argument("--miss-first", action="store_true", help="只用于测试：第一次故意夹空，看能不能自己重试")
     args = parser.parse_args()
     if unknown := [w for w in args.colors if w not in WORDS]:
         parser.error(f"没有这个颜色：{'、'.join(unknown)}")
@@ -335,7 +336,10 @@ def main(make_engine=ActEngine, make_robot=build_robot) -> int:
         parser.error("--tries 至少是 1")
     if args.step and args.no_check:
         parser.error("--step 是给合拢前检查用的，不能和 --no-check 一起用")
+    if args.miss_first and (not args.step or args.tries < 2 or len(set(args.colors)) != 1):
+        parser.error("--miss-first 只用于测试：要写明一个颜色，加上 --step，而且 --tries 至少是 2")
     rules = RetryRules(max_tries=args.tries)
+    misses = [True] if args.miss_first else []  # 只有第一次抓取故意夹空
     gate = StepGate() if args.step else None
     colors = list(dict.fromkeys(WORDS[w] for w in args.colors)) or list(Color)
 
@@ -349,7 +353,8 @@ def main(make_engine=ActEngine, make_robot=build_robot) -> int:
     window, recorder, arm, connected = Window(folder, args.mark / "viewer.py"), None, None, False
     log = Log(folder)
     log.write({"start": [c.value for c in colors], "tries": args.tries, "model": args.model,
-               "checkpoint": args.checkpoint, "check": not args.no_check, "step": args.step})  # fmt: skip
+               "checkpoint": args.checkpoint, "check": not args.no_check, "step": args.step,
+               "test_miss_first": args.miss_first})  # fmt: skip
     try:
         if not args.look:
             say(f"正在加载模型 {args.model} {args.checkpoint}…")
@@ -367,6 +372,8 @@ def main(make_engine=ActEngine, make_robot=build_robot) -> int:
                 how = "检查每次挪手之前等你按 Enter" if gate else "中间不再询问"
                 stop = "运行时按 Ctrl+C，手臂就停在原处。没让你按的时候按了 Enter，也会停。" if gate else (
                     "运行时按 Enter 或 Ctrl+C，手臂就停在原处。")  # fmt: skip
+                if args.miss_first:
+                    say("\n【测试】第一次会在球的上方故意夹空，看程序能不能认出来、再夹一次。这次不能算成绩。")
                 answer = person.ask(
                     f"\n要收：{'、'.join(NAMES[c] for c in colors)}，每个最多试 {args.tries} 次，{how}。\n"
                     "确认：手臂在起始姿势，周围没有手和杂物，手够得到电源开关。\n"
@@ -408,7 +415,7 @@ def main(make_engine=ActEngine, make_robot=build_robot) -> int:
 
         def make_check(home, restart):
             """每次抓取一个新的合拢前检查。"""
-            return GraspCheck(home, restart, lambda t: say(f"  检查：{t}"), note, gate and gate.allow)
+            return GraspCheck(home, restart, lambda t: say(f"  检查：{t}"), note, gate and gate.allow, bool(misses and misses.pop()))
 
         front = robot.cameras["front"]
         tools = BallTools(
@@ -428,6 +435,8 @@ def main(make_engine=ActEngine, make_robot=build_robot) -> int:
             os._exit(2)  # 不能断开：另一个线程可能还在用串口
         if report:
             say("\n" + summary(report, colors))
+            if args.miss_first:
+                say("【测试】第一次是故意夹空的，这次不能算成绩。")
             log.write({"places": {c.value: p.value for c, p in report.places.items()},
                        "tries": {c.value: n for c, n in report.tries.items()},
                        "confirmed": [c.value for c in report.confirmed],

@@ -55,4 +55,4 @@ The wrist-camera check from `~/three_balls` now sits between the model and the a
 
 **First run on the arm** (2026-12-26 15:52, blue ball only, pink already in the box, step mode): in the box on the first try, 44.5 s. The model stopped with the ball outside the fingers; the check went over the ball and grasped it. No retry was needed.
 
-**Three balls with the check** (15:55, step mode): all three in the box on the first try, 99 s. The check moved the hand in two small steps for blue and let pink and green close at once. A retry after a real miss is still untested on the arm. These are single successes, not a success rate.
+**Three balls with the check** (15:55, step mode): all three in the box on the first try, 99 s. The check moved the hand in two small steps for blue and let pink and green close at once. A retry after a real miss is still untested on the arm; the test option `--miss-first` closes above the ball on purpose to try it (off by default, simulation only so far). These are single successes, not a success rate.

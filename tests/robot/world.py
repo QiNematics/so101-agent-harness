@@ -119,7 +119,7 @@ class World:
             self.opened = False
             off = in_gripper(self.joints, self.ball) - in_gripper(AT_CLOSING, USUAL)
             tip = fingertip(self.joints) - fingertip(AT_CLOSING)
-            low = abs(tip[2]) < 2.5 and np.abs(tip[:2]).max() < 4  # 回家路上夹爪也会合，不算
+            low = abs(tip[2]) < 2.5 and np.abs(tip[:2]).max() < 3  # 回家路上夹爪也会合，不算
             good = low and np.abs(off[:2]).max() < 0.9 and abs(off[2]) < 1.8
             self.held = bool(good and self.slips <= 0)
             if low:

@@ -6,6 +6,7 @@
 """
 
 from collections.abc import Callable
+from dataclasses import replace
 
 import numpy as np
 
@@ -35,6 +36,8 @@ class GraspCheck(Guard):
 
     failure：没夹成，手臂已经安全回到起始姿势；（原因，说明）。
     stopped：情况不对，手臂停在原处，要人来看；说明。
+    miss：只用于测试。模型准备合拢时，先抬到球的上方再合，所以夹爪里真的没有球；后面全部照常。
+          在上方合，而不是在旁边合，是为了不碰到这个球和别的球。
     """
 
     def __init__(
@@ -44,10 +47,12 @@ class GraspCheck(Guard):
         say: Callable[[str], None] = lambda text: None,
         note: Callable[..., None] = lambda name, **facts: None,
         allow: Callable[[str], bool] | None = None,
+        miss: bool = False,
     ):
         self.failure: tuple[Reason, str] | None = None
         self.stopped = ""
         self._closed_empty = False
+        self._miss, self._missing = miss, False  # 还没做；正在做
         super().__init__(
             look=None, restart=restart, home=np.array([*home, 0.0]),
             say=say, note=note, allow=allow, link=_wider(g.LINK),
@@ -57,6 +62,26 @@ class GraspCheck(Guard):
     def policy_moves(self) -> bool:
         """现在是模型在动手臂，不是检查。"""
         return self.state == "WATCH"
+
+    def _watch(self, planned, now):
+        if self._miss and not (self.blend or self.done or self.closing_ticks is not None):
+            opened = self.trigger.top
+            if replace(self.trigger).update(planned[5]) and g.really_closes(now.coming(), opened):
+                self._miss, self._missing = False, True
+                self.command = np.r_[planned[:5], opened]
+                self._way(self._upward(now.joints[:5], g.OVER_CM), now)
+                self.words, self.asked = f"【测试】抬高 {g.OVER_CM:g} cm，在球上方故意夹空", False
+                self.say(self.words + "。")
+                self._to("UP", why="test: closes above the ball on purpose", spot=now.spot)
+                return self.command
+        return super()._watch(planned, now)
+
+    def _go_across(self, now):
+        if self._missing:  # 已经在球上方了：不横移，直接合
+            self._missing = False
+            self._to("CLOSE")
+            return self.command
+        return super()._go_across(now)
 
     def _judge(self, command, now, by_policy):
         self._closed_empty = True  # 夹住了就不会走到 _home，所以先记下没关系

@@ -193,7 +193,8 @@ class FakeBus(RealBus):
         if values["gripper"] > 10:
             world.update(open=True, held=False)
         elif values["gripper"] < 6 and world["open"]:
-            low = abs(fingertip(world["joints"])[2]) < 3
+            tip = fingertip(world["joints"]) - fingertip(TAPES[world["color"]][1][CLOSING[world["color"]]])
+            low = np.abs(tip).max() < 3  # 在球上方或回家路上合拢，都夹不到球
             world.update(open=False, held=low and world["result"] != "miss")
         self.position["gripper"] = max(values["gripper"], 4.6 if world["held"] else 1.5)
 

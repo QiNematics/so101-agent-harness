@@ -37,11 +37,12 @@ def setUpModule():
 
 
 class Agent(unittest.TestCase):
-    def run_agent(self, rules=RetryRules(), check=True, on_note=lambda w, name: None, allow=None, **world):
+    def run_agent(self, rules=RetryRules(), check=True, on_note=lambda w, name: None, allow=None, misses=(), **world):
         from tests.robot.world import World
 
         self.world = w = World(FRONT, **world)
         self.notes, self.texts, home = [], [], tuple(w.arm.joints)
+        misses = list(misses)
         self.home = np.array(home)
 
         def note(name, **facts):
@@ -49,7 +50,7 @@ class Agent(unittest.TestCase):
             on_note(w, name)
 
         def make_check(home, restart):
-            return GraspCheck(home, restart, self.texts.append, note, allow)
+            return GraspCheck(home, restart, self.texts.append, note, allow, bool(misses and misses.pop(0)))
 
         arm, self.clock = So101Arm(w), FakeClock()
         self.tools = BallTools(
@@ -108,6 +109,25 @@ class Agent(unittest.TestCase):
         starts = [n for n, p in enumerate(self.world.front_seen[:-300]) if n % 50 == 0]
         for n in starts:
             self.assertGreater(abs(self.world.front_seen[n][spot].mean() - filmed), 3, n)
+
+    def test_missing_on_purpose_touches_nothing_and_is_retried(self):
+        """球在手指之间、前面、手指挡着三种情况：第一次都真的夹空，球没有动，第二次夹住。"""
+        for offset in [(0, 0), (1.8, 0), (0.5, 2.6)]:
+            with self.subTest(offset):
+                closed = []
+
+                def look(w, name):
+                    if name == "grasped?":
+                        closed.append((w.ball.copy(), w.held, w.gripper))
+
+                self.run_agent(offsets=[offset], misses=[True], on_note=look)
+                self.assertTrue(self.report.done, (self.report, self.texts))
+                self.assertEqual([r.reason for r in self.picks], [Reason.NOT_GRASPED, None])
+                self.assertEqual([held for _, held, _ in closed], [False, True])
+                self.assertLess(closed[0][2], 2.0)  # 夹爪真的合到底了
+                self.assertEqual(self.world.closings, ["held"])  # 在桌面上只合过一次
+                self.assertEqual(np.abs(closed[0][0] - closed[1][0]).max(), 0.0)
+                self.assertIn("在球上方故意夹空", "".join(self.texts))
 
     def test_empty_until_a_person_is_asked(self):
         self.run_agent(slips=99)
