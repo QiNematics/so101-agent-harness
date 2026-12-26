@@ -176,6 +176,11 @@ class _Motion:
 
     def _lift(self) -> Action:
         """平稳地抬高，停一下，然后让模型从这里重新开始。"""
+        if self.lifted == 0 and self.check is not None:
+            if self.check.allow and not self.check.allow("先把手臂抬高约 10 cm，再让模型开始"):  # --step：等人按 Enter
+                return Action(tuple(self.start[:5].tolist()), float(self.start[5]))
+            self.check.say("上一次模型没有动起来，这次先抬高手臂再开始。")
+            self.check.note("LIFT FIRST")
         self.lifted += 1
         part = min(self.lifted / self.LIFT_TICKS, 1.0)
         goal = self.start.copy()
@@ -194,7 +199,10 @@ class _Motion:
             return False
         scene = analyse(front[..., ::-1]).scene
         self.frames.append({"ball_in_box": scene[self.color] is Place.IN_BOX, "arm_away": bool(now[0] > self.AWAY_PAN)})
-        return is_done(list(self.frames)) is True
+        done = is_done(list(self.frames)) is True
+        if done and self.check is not None:
+            self.check.note("is_done", frames=len(self.frames))
+        return done
 
     def _checked(self, goal: list[float], seen: dict) -> list[float]:
         """模型想做的动作进去，真正要发的动作出来。检查看原来的彩色腕部画面，不是给模型的灰色画面。"""

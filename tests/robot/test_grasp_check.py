@@ -115,6 +115,22 @@ class Agent(unittest.TestCase):
         self.assertEqual([r.reason for r in self.picks][:2], [Reason.STUCK, Reason.NOT_GRASPED])
         self.assertFalse(self.report.done)
 
+    def test_step_mode_asks_before_the_arm_goes_up(self):
+        asked = []
+        report = self.run_agent(hovers=True, allow=lambda words: asked.append(words) or len(asked) > 40)
+        self.assertTrue(report.done, (report, self.texts))
+        self.assertIn("抬高", asked[0])
+        self.assertIn("LIFT FIRST", self.names())
+
+    def test_qi_rule_ends_a_placement_the_old_one_misses(self):
+        """第 2 次测试第 7 轮：没有关节离开起始姿势超过 40 度，以前的办法永远说没有收完。"""
+        with mock.patch.object(marked_act.Finished, "AWAY", 999):
+            self.assertTrue(self.run_agent().done, (self.report, self.texts))
+            self.assertIn("is_done", self.names())
+            with mock.patch.object(marked_act, "is_done", return_value=None):
+                self.assertFalse(self.run_agent().done)
+        self.assertEqual(self.picks[-1].reason, Reason.TIMEOUT)
+
     def test_what_is_done_gets(self):
         """每帧两项都对，返回 True 就结束。这里只数次数，不是 Qi 要写的规则。"""
         seen, stop_at = [], [None]

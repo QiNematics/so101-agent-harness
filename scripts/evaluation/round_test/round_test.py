@@ -34,7 +34,12 @@ import rules  # noqa: E402
 NAMES = {"pink": "粉球", "blue": "蓝球", "green": "绿球"}
 REGIONS = {"near": "近", "middle": "中", "far": "远"}
 PRACTICE = "练习"
-SEVEN = "第7轮"  # 单独试第 1 次测试里失败的那个绿球，不算成绩
+# 单独试以前失败过的一个球，逐步模式，不算成绩：（记录放在哪里，计划，轮，球）
+TRIALS = {
+    "第7轮": ("seven", "plan.json", "7", "green"),  # 第 1 次测试：手指压在球上
+    "第5轮": ("five", "plan_2.json", "5", "green"),  # 第 2 次测试：模型停着不动
+    "第7轮蓝球": ("seven_blue", "plan_2.json", "7", "blue"),  # 第 2 次测试：放进去了，没认出收完
+}
 # 没有正常收完时，人选的原因。值是它属于哪一类
 OUTSIDE, CAMERA, SYSTEM = "外来的意外", "摄像头自己断开", "系统自己的问题"
 CAUSES = {
@@ -334,16 +339,17 @@ def run_round(plan: dict, folder: Path, setup: dict, name: str, title: str, view
         signal.signal(signal.SIGINT, before)
 
 
-def try_seven(folder: Path, setup: dict, view) -> None:
-    """粉球和蓝球先放进盒子，绿球放在第 1 次测试第 7 轮的位置，只收绿球，逐步模式。"""
-    print("\n===== 单独试第 7 轮的绿球，不算成绩 =====\n先把粉球和蓝球放进盒子，手臂放在起始姿势。再把绿球放进圈，变绿以后手移开，按 Enter。")
-    goal = json.loads((HERE / "plan.json").read_text())["layouts"]["7"]["balls_cm"]["green"]
-    if view("第 7 轮的绿球（粉球和蓝球在盒子里）", np.array(setup["camera"]), np.array(setup["things"]), {"green": goal}) is None:
+def try_one(folder: Path, setup: dict, view, file: str, name: str, color: str) -> None:
+    """另外两个球先放进盒子，这个球放在那一轮的位置，只收它，逐步模式。"""
+    others, ball = "和".join(n for c, n in NAMES.items() if c != color), NAMES[color]
+    print(f"\n===== 单独试第 {name} 轮的{ball}，不算成绩 =====\n先把{others}放进盒子，手臂放在起始姿势。再把{ball}放进圈，变绿以后手移开，按 Enter。")
+    goal = json.loads((HERE / file).read_text())["layouts"][name]["balls_cm"][color]
+    if view(f"第 {name} 轮的{ball}（{others}在盒子里）", np.array(setup["camera"]), np.array(setup["things"]), {color: goal}) is None:
         raise SystemExit("窗口关了，没有开始。")
     plan = json.loads(PLAN.read_text())
     before = signal.signal(signal.SIGINT, lambda *_: None)
     try:
-        subprocess.run(["bash", str(ROOT / "scripts/run_agent.sh"), "绿", "--step", "--model", plan["model"], "--checkpoint",
+        subprocess.run(["bash", str(ROOT / "scripts/run_agent.sh"), ball[0], "--step", "--model", plan["model"], "--checkpoint",
                         str(plan["checkpoint"]), "--output", str(folder / "runs")], check=False)  # fmt: skip
     finally:
         signal.signal(signal.SIGINT, before)
@@ -374,12 +380,13 @@ def main(view=window) -> None:
         return freeze()
     if what == ["统计"]:
         return print(summary(plan, FOLDER))
-    if what not in ([], [PRACTICE], [SEVEN]):
-        raise SystemExit("用法：run_round_test.sh，后面可以加 第7轮、练习、统计 或 冻结。")
-    if what == [SEVEN]:
-        folder = FOLDER / "seven"
+    if what not in ([], [PRACTICE], *([t] for t in TRIALS)):
+        raise SystemExit("用法：run_round_test.sh，后面可以加 第5轮、第7轮、第7轮蓝球、练习、统计 或 冻结。")
+    if what and what[0] in TRIALS:
+        place, *ball = TRIALS[what[0]]
+        folder = FOLDER / place
         (folder / "runs").mkdir(parents=True, exist_ok=True)
-        return try_seven(folder, prepare(folder, view), view)
+        return try_one(folder, prepare(folder, view), view, *ball)
     practice = what == [PRACTICE]
     folder = FOLDER / "practice" if practice else FOLDER
     if not practice:
