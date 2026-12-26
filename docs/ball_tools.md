@@ -43,7 +43,7 @@ The run took 106 s in all, and every position the program reported matches the v
 
 **This is one successful run, not a success rate.** Retrying after a real miss has not yet worked on the arm.
 
-## Check before closing, and retries (2026-12-26, simulation only)
+## Check before closing, and retries (2026-12-26)
 
 The wrist-camera check from `~/three_balls` now sits between the model and the arm, with the model `act_marked_v2` at step 100000. It moves the hand if the ball is not between the fingers, closes, and judges whether the ball is held.
 
@@ -53,4 +53,4 @@ The wrist-camera check from `~/three_balls` now sits between the model and the a
 - **Empty closings:** in 74 recorded first closings without the check, all 22 misses were recognised and 5 of 52 held balls were called empty. The position limits were widened by 12 pixels because of that, on the same data.
 - **Turning the hand by 90 degrees for touching balls** is not built. The joint has room, but the hand is tilted beyond about 26-30 cm from the base, so one finger would reach the table first.
 
-Nothing in this section has run on the arm yet.
+**First run on the arm** (2026-12-26 15:52, blue ball only, pink already in the box, step mode): in the box on the first try, 44.5 s. The model stopped with the ball outside the fingers; the check went over the ball and grasped it. No retry was needed. One success, not a success rate.
