@@ -81,6 +81,14 @@ class Rounds(unittest.TestCase):
         p.process.wait(60)
         self.assertFalse((self.folder / "rounds/results.csv").exists())
 
+    def test_the_way_home_with_all_three(self):
+        p = Program(self.folder, "回家路线", plan="ok ok ok")
+        p.wait(r"\[画面\] 准备")
+        p.wait(r"\[画面\] 第 4 轮的粉球、蓝球、绿球")
+        p.answer("要收：粉球、蓝球、绿球", "")
+        p.wait("三个球都收好了")
+        p.process.wait(60)
+
     def test_two_rounds_with_a_break(self):
         (self.folder / "freeze.json").write_text(json.dumps({"sha256": round_test.prints()}))
         p = Program(self.folder, plan="ok miss ok ok")

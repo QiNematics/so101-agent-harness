@@ -34,11 +34,13 @@ import rules  # noqa: E402
 NAMES = {"pink": "粉球", "blue": "蓝球", "green": "绿球"}
 REGIONS = {"near": "近", "middle": "中", "far": "远"}
 PRACTICE = "练习"
-# 单独试以前失败过的一个球，逐步模式，不算成绩：（记录放在哪里，计划，轮，球）
+# 单独试以前出过问题的地方，逐步模式，不算成绩：（记录放在哪里，计划，轮，按什么顺序收哪些球）
 TRIALS = {
-    "第7轮": ("seven", "plan.json", "7", "green"),  # 第 1 次测试：手指压在球上
-    "第5轮": ("five", "plan_2.json", "5", "green"),  # 第 2 次测试：模型停着不动
-    "第7轮蓝球": ("seven_blue", "plan_2.json", "7", "blue"),  # 第 2 次测试：放进去了，没认出收完
+    "第7轮": ("seven", "plan.json", "7", ["green"]),  # 第 1 次测试：手指压在球上
+    "第5轮": ("five", "plan_2.json", "5", ["green"]),  # 第 2 次测试：模型停着不动
+    "第7轮蓝球": ("seven_blue", "plan_2.json", "7", ["blue"]),  # 第 2 次测试：放进去了，没认出收完
+    # 绿球在以前的回家路线上，最后收，所以手臂要从它上面回家两次
+    "回家路线": ("way_home", "plan.json", "4", ["pink", "blue", "green"]),
 }
 # 没有正常收完时，人选的原因。值是它属于哪一类
 OUTSIDE, CAMERA, SYSTEM = "外来的意外", "摄像头自己断开", "系统自己的问题"
@@ -339,17 +341,18 @@ def run_round(plan: dict, folder: Path, setup: dict, name: str, title: str, view
         signal.signal(signal.SIGINT, before)
 
 
-def try_one(folder: Path, setup: dict, view, file: str, name: str, color: str) -> None:
-    """另外两个球先放进盒子，这个球放在那一轮的位置，只收它，逐步模式。"""
-    others, ball = "和".join(n for c, n in NAMES.items() if c != color), NAMES[color]
-    print(f"\n===== 单独试第 {name} 轮的{ball}，不算成绩 =====\n先把{others}放进盒子，手臂放在起始姿势。再把{ball}放进圈，变绿以后手移开，按 Enter。")
-    goal = json.loads((HERE / file).read_text())["layouts"][name]["balls_cm"][color]
-    if view(f"第 {name} 轮的{ball}（{others}在盒子里）", np.array(setup["camera"]), np.array(setup["things"]), {color: goal}) is None:
+def try_one(folder: Path, setup: dict, view, file: str, name: str, colors: list) -> None:
+    """这些球放在那一轮的位置，按顺序收，逐步模式。别的球先放进盒子。"""
+    others, balls = "和".join(n for c, n in NAMES.items() if c not in colors), "、".join(NAMES[c] for c in colors)
+    first, where = (f"先把{others}放进盒子，", f"（{others}在盒子里）") if others else ("盒子清空，", "")
+    print(f"\n===== 单独试第 {name} 轮的{balls}，不算成绩 =====\n{first}手臂放在起始姿势。再把{balls}放进圈，变绿以后手移开，按 Enter。")
+    goals = json.loads((HERE / file).read_text())["layouts"][name]["balls_cm"]
+    if view(f"第 {name} 轮的{balls}{where}", np.array(setup["camera"]), np.array(setup["things"]), {c: goals[c] for c in colors}) is None:
         raise SystemExit("窗口关了，没有开始。")
     plan = json.loads(PLAN.read_text())
     before = signal.signal(signal.SIGINT, lambda *_: None)
     try:
-        subprocess.run(["bash", str(ROOT / "scripts/run_agent.sh"), ball[0], "--step", "--model", plan["model"], "--checkpoint",
+        subprocess.run(["bash", str(ROOT / "scripts/run_agent.sh"), *(NAMES[c][0] for c in colors), "--step", "--model", plan["model"], "--checkpoint",
                         str(plan["checkpoint"]), "--output", str(folder / "runs")], check=False)  # fmt: skip
     finally:
         signal.signal(signal.SIGINT, before)
@@ -381,7 +384,7 @@ def main(view=window) -> None:
     if what == ["统计"]:
         return print(summary(plan, FOLDER))
     if what not in ([], [PRACTICE], *([t] for t in TRIALS)):
-        raise SystemExit("用法：run_round_test.sh，后面可以加 第5轮、第7轮、第7轮蓝球、练习、统计 或 冻结。")
+        raise SystemExit(f"用法：run_round_test.sh，后面可以加 {'、'.join(TRIALS)}、练习、统计 或 冻结。")
     if what and what[0] in TRIALS:
         place, *ball = TRIALS[what[0]]
         folder = FOLDER / place

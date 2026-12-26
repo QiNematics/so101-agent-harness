@@ -22,9 +22,12 @@ class Config:
     # 合上不会让夹着的球掉下来，而且只在到家以后合，不会在垫子上碰到别的球
     home_gripper: float | None = None
     close_ticks: int = 15
-    # 离 home 超过 far 时，先把肩关节抬到 raise_lift 再转底座，否则手指会从侧面撞上盒边
-    far: float = 25.0
+    # 离 home 超过 near 时分三段走：先把肩关节抬到 raise_lift，再在高处走到 home 正上方，最后直着放低。
+    # 不抬就转，手指会从侧面撞上盒边；太早放低，手指会贴着垫子滑回来，碰走还没收的球
+    near: float = 10.0
     raise_lift: float = 15.0
+    # home 加上这些角度，指尖就在 home 正上方约 7 cm；从那里匀速放低，指尖前后偏不到 0.5 cm
+    above_home: Joints = (0.0, -22.0, 4.0, 8.0, 0.0)
     # 目标已经是 home，手臂却因为静摩擦停在 home_tolerance 以外超过 1 秒：目标再往前一点，最多这么多度。
     # 真机记录里，肩关节停住时离目标最远 7.7 度，离 8 度的界限很近
     home_push: float = 4.0
@@ -48,7 +51,7 @@ def _distance(a: Joints, b: Joints) -> float:
 
 
 class _HomeMotion:
-    """各关节匀速走向 home，到了再合上夹爪。离得远时先抬高，再转回来。
+    """各关节匀速走向 home，到了再合上夹爪。离得远时先抬高，在高处走到 home 上方，再放低。
 
     从上一个目标往前走，不从读数往前走：静摩擦会让很小的一步推不动关节，
     如果每次都从读数重新算，目标就永远领先不了，手臂会一直停在原地。
@@ -66,8 +69,10 @@ class _HomeMotion:
         if self.target is None:
             self.target = now = state.joints
             self.legs = [c.home]
-            if _distance(now, c.home) > c.far and now[1] > c.raise_lift:
-                self.legs.insert(0, (now[0], c.raise_lift, *now[2:]))
+            if _distance(now, c.home) > c.near:
+                self.legs.insert(0, tuple(h + d for h, d in zip(c.home, c.above_home, strict=True)))
+                if now[1] > c.raise_lift:
+                    self.legs.insert(0, (now[0], c.raise_lift, *now[2:]))
         if _distance(state.joints, self.target) > c.max_lag:
             raise HardwareFault("回家时手臂跟不上目标，可能被顶住了")
         if not self.legs:

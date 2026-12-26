@@ -226,7 +226,7 @@ class GoHome(Case):
         r = self.check(self.tools.go_home(), Status.OK)
         self.assertEqual(self.arm.joints, HOME)
         self.assertEqual({a.gripper for a in self.arm.sent}, {None})
-        self.assertLess(r.seconds, 3)
+        self.assertLess(r.seconds, 5)
 
     def test_closes_the_gripper_only_after_arriving(self):
         self.build(arm=FakeArm(joints=FAR), home_gripper=0.0)
@@ -344,8 +344,18 @@ class HomePath(Case):
         self.check(self.tools.go_home(), Status.OK)
         self.assertGreaterEqual(min(a.joints[1] for a in arm.sent), HOME[1] - 4.0)
 
+    def test_comes_down_only_above_home(self):
+        """指尖不能贴着垫子滑回来：先到 home 正上方，再放低。起点是 is_done 判断收完时的真实姿势。"""
+        self.build(arm=FakeArm(joints=(-6.0, 13.0, -17.0, 42.0, -89.0)))
+        self.check(self.tools.go_home(), Status.OK)
+        path = [a.joints for a in self.arm.sent]
+        above = tuple(h + d for h, d in zip(HOME, Config().above_home))
+        self.assertIn(above, path)
+        self.assertLess(max(j[1] for j in path[: path.index(above)]), 14.0)  # 到上方以前，肩关节一直抬着
+        self.assertEqual(path[-1], HOME)
+
     def test_near_home_goes_straight(self):
-        self.build(arm=FakeArm(joints=(3.0, 40.0, 0.0, 60.0, -89.5)))
+        self.build(arm=FakeArm(joints=(3.0, 33.0, 2.0, 60.0, -89.5)))
         self.check(self.tools.go_home(), Status.OK)
         self.assertGreaterEqual(min(a.joints[1] for a in self.arm.sent), HOME[1])
 
