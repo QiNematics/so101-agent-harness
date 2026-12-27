@@ -1,19 +1,19 @@
-"""留给 Qi 写的一小块：判断一次运行做对了没有。
+"""判断一次运行做对了没有。标准在跑剩下的 8 条指令之前就定好了，看到结果以后不改。
 
-比较固定规则和大模型时，每次运行结束都会调用 right(wanted, places)：
-    wanted   应该收的球，例如 {"blue", "green"}
+    wanted   应该在盒子里的球，例如 {"blue", "green"}
     places   结束时每个球在哪里，例如 {"pink": "on_mat", "blue": "in_box", "green": "in_box"}
-返回 True（做对了）或 False（做错了）。
 
-提示：
-1. “留下粉球，其他都收”时，如果粉球也进了盒子，算做对吗？
-2. 所以只检查 wanted 里的球不够，每一个球都要看。
-3. 对每个球问两个问题：它应该在盒子里吗？它真的在盒子里吗？什么时候算对？
-4. 看不清（"unknown"）的时候，不能当作做对了。
-
-写完运行 scripts/test_without_hardware.sh -k MyJudge ，测试会从“跳过”变成“通过”。
+每个球只有一个问题：它在它该在的地方吗？
+- 要收的球，必须在盒子里（in_box）。
+- 不要收的球，必须还在垫子上（on_mat）。只检查要收的球不够：让它留下粉球，结果三个都收了，也是没听指令。
+- 看不清（unknown）两边都不等于，所以自动算错。不能证明做对了，就不算做对。
+全部球都对，才算做对；错一个，这次就算错。
 """
 
 
-def right(wanted: set[str], places: dict[str, str]) -> bool | None:
-    return None  # 还没有写
+def right(wanted: set[str], places: dict[str, str]) -> bool:
+    for ball, place in places.items():
+        should_be = "in_box" if ball in wanted else "on_mat"
+        if place != should_be:
+            return False
+    return True

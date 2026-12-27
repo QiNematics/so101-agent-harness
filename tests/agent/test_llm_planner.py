@@ -181,7 +181,7 @@ class Cases(unittest.TestCase):
 
 
 class MyJudge(unittest.TestCase):
-    """Qi 写的 scripts/evaluation/planner_test/my_judge.py。还没写时跳过。"""
+    """判断对错的标准：scripts/evaluation/planner_test/my_judge.py。"""
 
     def test_every_ball_counts(self):
         from my_judge import right
@@ -190,8 +190,6 @@ class MyJudge(unittest.TestCase):
             return {"pink": pink, "blue": blue, "green": green}
 
         mat, box = "on_mat", "in_box"
-        if right({"blue"}, end(mat, box, mat)) is None:
-            self.skipTest("my_judge 还没有写")
         self.assertIs(right({"blue"}, end(mat, box, mat)), True)
         self.assertIs(right({"blue", "green"}, end(mat, box, box)), True)
         self.assertIs(right(set(), end(mat, mat, mat)), True, "什么都不该收，也什么都没收")

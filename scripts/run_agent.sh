@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # 收球 Agent，真机。手臂会动，手要够得到电源开关。
 # 用法：bash scripts/run_agent.sh [粉 蓝 绿] [--tries 4] [--step] [--no-check]
+#       bash scripts/run_agent.sh --order "留下粉球，其他都收"   由大模型安排，你先确认目标，手臂才动
 #         --step      合拢前检查每次挪手之前，都等你按 Enter
 #         --miss-first  只用于测试：第一次故意夹空，再看它自己重试；要写一个颜色，加 --step
 #         --no-check  不用合拢前检查，只用于对照

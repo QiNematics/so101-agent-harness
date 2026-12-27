@@ -60,10 +60,13 @@ def run(case: dict, model, miss: bool) -> dict:
 
 
 def verdict(case: dict, places: dict) -> str:
-    if "wanted" not in case:
-        return "要人看：收几个是定好的，收哪个不是"
-    answer = right({*case["wanted"], *case.get("start", [])}, places)
-    return "my_judge.py 还没有写" if answer is None else "对" if answer else "错"
+    """只看球最后在哪里。先后顺序另外看。"""
+    if "wanted_count" in case:  # “留一个，留哪个你定”：收哪几个都行，数对就行
+        inside = {c for c, p in places.items() if p == "in_box"}
+        good = len(inside) == case["wanted_count"] and right(inside, places)
+    else:
+        good = right({*case["wanted"], *case.get("start", [])}, places)
+    return "对" if good else "错"
 
 
 def main(model=None) -> int:
@@ -84,11 +87,13 @@ def main(model=None) -> int:
             print("可以用：claude 已经用套餐登录。")
             return 0
     args.output.mkdir(parents=True, exist_ok=True)
-    file = args.output / f"{time.strftime('%Y%m%d_%H%M%S')}{'_fixed' if args.fixed else ''}.jsonl"
+    file = args.output / f"{time.strftime('%Y%m%d_%H%M%S')}_{args.what[0]}{'_fixed' if args.fixed else ''}.jsonl"
     for number in map(int, args.what):
         case = CASES[number - 1]
         row = {"case": number, "miss": args.miss, **run(case, None if args.fixed else model, args.miss)}
         row["verdict"] = verdict(case, row["places"])
+        if "sequence" in case and row["picked"] != case["sequence"]:
+            row["verdict"] = "错"  # 指令里说了先后
         with open(file, "a", encoding="utf-8") as f:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
         print(f"\n{number}. {row['order']}\n   目标 {row.get('goal')}  抓过 {row['picked']}  盒子里 {[c for c, p in row['places'].items() if p == 'in_box']}")

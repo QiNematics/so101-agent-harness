@@ -3,6 +3,7 @@
 顺序：加载模型 -> 开相机看桌面 -> 人按 Enter -> 连接手臂并上力 -> 自动收球 -> 回起始姿势 -> 松力。
 主线程只管键盘和信号，手臂由另一个线程控制，所以任何时候都能停。
 重试规则在 src/agent/retry.py 和 my_rule.py。
+加上 --order "一句话"，就由大模型决定收哪些球、什么顺序；它定的目标先由人确认，手臂才动。
 """
 
 import argparse
@@ -23,7 +24,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from agent.claude_cli import ClaudeCli  # noqa: E402
 from agent.interfaces import HardwareFault  # noqa: E402
+from agent.llm_planner import follow  # noqa: E402
 from agent.planner import Report, put_away  # noqa: E402
 from agent.results import Color, Place, Reason, Status, ToolResult  # noqa: E402
 from agent.retry import RetryRules  # noqa: E402
@@ -111,12 +114,12 @@ class StepGate:
         self._since: float | None = None  # 从什么时候开始等
         self._go = threading.Event()
 
-    def allow(self, words: str) -> bool:
+    def allow(self, words: str, question: str = "") -> bool:
         """手臂线程每一拍来问一次。"""
         if self._since is None:
             self._go.clear()
             self._since = time.monotonic()
-            say(f"  按 Enter 走这一步（{words}）。不对就按 Ctrl+C，手臂停在原处。")
+            say(question or f"  按 Enter 走这一步（{words}）。不对就按 Ctrl+C，手臂停在原处。")
             return False
         if not self._go.is_set():
             return False
@@ -250,13 +253,13 @@ def summary(report: Report, colors: list[Color]) -> str:
     return "\n".join([head, *lines, *([f"需要你处理：{report.help}"] if report.help else [])])
 
 
-def supervise(tools: BallTools, colors, rules: RetryRules, log: Log, person: Person, gate: StepGate | None = None):
+def supervise(tools: BallTools, colors, rules: RetryRules, log: Log, person: Person, gate: StepGate | None = None, plan=None):
     """在另一个线程里收球，同时等人按 Enter。返回（报告，是不是被人停下的，手臂线程有没有退出）。"""
     box: dict = {}
 
     def work():
         try:
-            box["report"] = put_away(tools, colors, rules, log)
+            box["report"] = plan() if plan else put_away(tools, colors, rules, log)
         except BaseException as e:  # 工具不该抛异常；真的抛了，也要停住并告诉人
             box["error"] = e
 
@@ -282,6 +285,31 @@ def supervise(tools: BallTools, colors, rules: RetryRules, log: Log, person: Per
         say(f"程序出错：{box['error']!r}")
         log.write({"error": repr(box["error"])})
     return box.get("report"), stopped, True
+
+
+def by_model(order: str, tools: BallTools, model, rules: RetryRules, log: Log, gate: StepGate):
+    """让大模型照一句话去做。它说的每句话都给人看，也写进记录。"""
+
+    def confirm(goal: list[Color]) -> bool:
+        left = "、".join(NAMES[c] for c in Color if c not in goal) or "没有"
+        question = (
+            f"\n大模型听到的是：{order}\n它要收：{'、'.join(NAMES[c] for c in goal)}。留下不碰：{left}。\n"
+            "  对就按 Enter，手臂开始动。不对就按 Ctrl+C。"
+        )
+        while not gate.allow("", question):
+            if tools.stopped:
+                return False
+            time.sleep(0.05)
+        return True
+
+    def note(row: dict) -> None:
+        log.write(row)
+        if row.get("llm"):
+            say(f"  大模型：{row['llm']}")
+        if row.get("refused"):
+            say(f"  程序没有照做：{row['refused']}")
+
+    return follow(order, tools, model, rules, log=log, note=note, confirm=confirm)
 
 
 def near(pose, home, tolerance: float) -> bool:
@@ -316,9 +344,10 @@ def finish(robot, arm: So101Arm, tools: BallTools, home, log: Log, person: Perso
     log.write({"release": release(robot)})
 
 
-def main(make_engine=ActEngine, make_robot=build_robot) -> int:
+def main(make_engine=ActEngine, make_robot=build_robot, make_model=ClaudeCli) -> int:
     parser = argparse.ArgumentParser(description="收球 Agent（真机）")
     parser.add_argument("colors", nargs="*", help="粉 蓝 绿，按这个顺序收；不写就是三个都收")
+    parser.add_argument("--order", help="用一句话说要做什么，由大模型（Claude Opus 5.6）来安排")
     parser.add_argument("--tries", type=int, default=RetryRules.max_tries, help="每个球最多试几次")
     parser.add_argument("--model", default="act_marked_v2", help="~/three_balls/train 里的模型")
     parser.add_argument("--checkpoint", type=int, default=100000)
@@ -338,9 +367,12 @@ def main(make_engine=ActEngine, make_robot=build_robot) -> int:
         parser.error("--step 是给合拢前检查用的，不能和 --no-check 一起用")
     if args.miss_first and (not args.step or args.tries < 2 or len(set(args.colors)) != 1):
         parser.error("--miss-first 只用于测试：要写明一个颜色，加上 --step，而且 --tries 至少是 2")
+    if args.order is not None and (args.colors or args.miss_first or args.look or not args.order.strip()):
+        parser.error("--order 后面要写一句话，而且不能和颜色、--miss-first、--look 一起用")
     rules = RetryRules(max_tries=args.tries)
     misses = [True] if args.miss_first else []  # 只有第一次抓取故意夹空
-    gate = StepGate() if args.step else None
+    gate = StepGate() if args.step or args.order else None  # 要等人放行时用
+    step = gate if args.step else None
     colors = list(dict.fromkeys(WORDS[w] for w in args.colors)) or list(Color)
 
     use_mark_code(args.mark)
@@ -353,9 +385,15 @@ def main(make_engine=ActEngine, make_robot=build_robot) -> int:
     window, recorder, arm, connected = Window(folder, args.mark / "viewer.py"), None, None, False
     log = Log(folder)
     log.write({"start": [c.value for c in colors], "tries": args.tries, "model": args.model,
-               "checkpoint": args.checkpoint, "check": not args.no_check, "step": args.step,
+               "order": args.order, "checkpoint": args.checkpoint, "check": not args.no_check, "step": args.step,
                "test_miss_first": args.miss_first})  # fmt: skip
     try:
+        if args.order:
+            model = make_model()
+            try:
+                model.check_login()
+            except (PermissionError, OSError, subprocess.SubprocessError) as e:
+                raise Refuse(f"大模型用不了：{e}") from e
         if not args.look:
             say(f"正在加载模型 {args.model} {args.checkpoint}…")
             steps = f"checkpoints/{args.checkpoint:06d}/pretrained_model"
@@ -369,15 +407,18 @@ def main(make_engine=ActEngine, make_robot=build_robot) -> int:
                 person.ask("只看画面，手臂没有连接。看完按 Enter 结束。")
                 return 0
             if ready:
-                how = "检查每次挪手之前等你按 Enter" if gate else "中间不再询问"
-                stop = "运行时按 Ctrl+C，手臂就停在原处。没让你按的时候按了 Enter，也会停。" if gate else (
+                how = "检查每次挪手之前等你按 Enter" if step else "中间不再询问"
+                goal = f"要收：{'、'.join(NAMES[c] for c in colors)}"
+                if args.order:
+                    goal, how = f"指令：{args.order}", "大模型先说要收哪些球，你确认以后手臂才动" + ("；" + how if step else "")
+                stop = "运行时按 Ctrl+C，手臂就停在原处。没让你按的时候按了 Enter，也会停。" if gate else (  # 等确认时按 Enter 是放行
                     "运行时按 Enter 或 Ctrl+C，手臂就停在原处。")  # fmt: skip
                 if args.miss_first:
                     say("\n【测试】第一次会在球的上方故意夹空，看程序能不能认出来、再夹一次。这次不能算成绩。")
                 answer = person.ask(
-                    f"\n要收：{'、'.join(NAMES[c] for c in colors)}，每个最多试 {args.tries} 次，{how}。\n"
+                    f"\n{goal}，每个最多试 {args.tries} 次，{how}。\n"
                     "确认：手臂在起始姿势，周围没有手和杂物，手够得到电源开关。\n"
-                    "按 Enter：手臂上力并开始动。输入 r：重新看。输入 q：结束。\n" + stop
+                    f"按 Enter：手臂上力{'，先不动' if args.order else '并开始动'}。输入 r：重新看。输入 q：结束。\n" + stop
                 )
             else:
                 answer = person.ask("现在没有能抓的球。调整后输入 r 重新看，输入 q 结束。")
@@ -415,7 +456,7 @@ def main(make_engine=ActEngine, make_robot=build_robot) -> int:
 
         def make_check(home, restart):
             """每次抓取一个新的合拢前检查。"""
-            return GraspCheck(home, restart, lambda t: say(f"  检查：{t}"), note, gate and gate.allow, bool(misses and misses.pop()))
+            return GraspCheck(home, restart, lambda t: say(f"  检查：{t}"), note, step and step.allow, bool(misses and misses.pop()))
 
         front = robot.cameras["front"]
         tools = BallTools(
@@ -425,16 +466,22 @@ def main(make_engine=ActEngine, make_robot=build_robot) -> int:
             # 舵机在重力下会比目标低 4 到 6 度，所以 5 度不够
             # 录制最长 45 秒；检查修正位置最多再加约 20 秒，没夹住回来约 5 秒。--step 要等人，所以 10 分钟
             Config(home=home, home_tolerance=8.0, home_gripper=0.0,
-                   pick_timeout=600.0 if gate else 60.0 if args.no_check else 90.0),
+                   pick_timeout=600.0 if step else 60.0 if args.no_check else 90.0),
         )
-        report, stopped, alone = supervise(tools, colors, rules, log, person, gate)
+        plan = (lambda: by_model(args.order, tools, model, rules, log, gate)) if args.order else None
+        report, stopped, alone = supervise(tools, colors, rules, log, person, gate, plan)
         if not alone:
             say("手臂的线程没有退出，不能再安全地控制它。请扶住手臂，然后断电。")
             log.write({"end": "线程没有退出"})
             recorder.close()
             os._exit(2)  # 不能断开：另一个线程可能还在用串口
         if report:
-            say("\n" + summary(report, colors))
+            say("\n" + summary(report, report.goal if args.order else colors))
+            if args.order:
+                if report.said and report.said != report.help:
+                    say(f"大模型说：{report.said}")
+                log.write({"goal": [c.value for c in report.goal], "said": report.said, "replies": report.replies,
+                           "tokens": [report.tokens_in, report.tokens_out]})  # fmt: skip
             if args.miss_first:
                 say("【测试】第一次是故意夹空的，这次不能算成绩。")
             log.write({"places": {c.value: p.value for c, p in report.places.items()},

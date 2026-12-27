@@ -29,7 +29,7 @@ SYSTEM = """你控制一只桌面机械臂，把垫子上的小球放进盒子�
 做事的顺序：
 1. 用 observe 看球在哪里。
 2. 用 set_goal 说明这次要收哪些球。只收人要求的球；人让你留下的，不要放进目标。目标定了就不能改。
-3. 每次抓球之前先 go_home，再 pick_and_place，一次抓一个。
+3. 目标定了以后手臂才能动。每次抓球之前先 go_home，再 pick_and_place，一次抓一个。
 4. 结果的 status 不是 ok 时看 reason。可以再试同一个球，也可以先收别的球。
 5. 目标里的球都在盒子里以后，用一两句话告诉人做了什么，不要再调用工具。
 
@@ -145,6 +145,8 @@ class _Run:
             return self.pick(call.args)
         if call.args:
             return self.wrong(f"{call.name} 没有参数")
+        if call.name == "go_home" and not self.report.goal:
+            return self.wrong("先用 set_goal 说明要收哪些球；目标定下来之前手臂不动")
         result = self.record({"observe": self.tools.observe, "go_home": self.tools.go_home, "stop": self.tools.stop}[call.name]())
         if call.name == "stop":
             raise _End("大模型调用了 stop，要由人检查以后解锁")
