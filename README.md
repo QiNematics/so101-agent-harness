@@ -1,121 +1,135 @@
 # SO-101 Agent Harness
 
-**Real-world robotic manipulation through imitation learning,
-visual perception, and autonomous skill execution.**
-
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![LeRobot](https://img.shields.io/badge/LeRobot-0.7.1-yellow)
 ![Platform](https://img.shields.io/badge/Platform-Ubuntu_22.04-orange)
 ![Hardware](https://img.shields.io/badge/Hardware-SO--101-green)
-![Status](https://img.shields.io/badge/Status-In_Development-blueviolet)
 
-<p align="center">
-  <a href="#assembly-photos"><img src="assets/images/hardware/so101-overview.jpg" width="720" alt="Black SO-101 leader arm with a handgrip in front of the white follower arm, both clamped to the workbench"></a>
-  <br>
-  <em>The black leader controls the white follower during teleoperation.</em>
-</p>
+English | [中文](README.zh-CN.md)
 
-## Overview
+<!-- QI: write 3 to 5 sentences here, in your own words. Hints:
+     1. What does the arm do, in one sentence that a stranger understands?
+     2. Why did you build it? What did you want to find out?
+     3. Which part did you decide or write yourself, and what did you use AI assistance for?
+     4. What surprised you most?
+     Then delete this comment and the line below. -->
+_(Introduction: to be written by Qi.)_
 
-This project explores how a robotic agent can execute physical
-manipulation tasks through learned motor skills, visual feedback,
-and structured decision-making.
+![The arm puts the green ball and then the blue ball into the box and leaves the pink one](assets/demo/order_green_blue.gif)
 
-The system is built on the SO-101 robotic arm and Hugging Face
-LeRobot framework.
+*One run from the instruction test, 6x speed. The pauses while the language model thinks are included. [Video at 2x](assets/demo/order_green_blue.mp4)*
 
-The long-term objective is to develop a closed-loop robotic agent
-capable of observing its environment, selecting appropriate skills,
-verifying execution results, and recovering from failures.
+## What it does
 
-## Project Objectives
+A person types a sentence such as "Green ball first, then the blue one. Don't touch the pink one." A language model turns it into a goal, a person confirms the goal, and the arm carries it out: pick a ball, look at the result, retry or ask for help.
 
-- Establish reliable real-world robotic teleoperation.
-- Collect synchronized visual and joint-state demonstrations.
-- Train ACT policies for manipulation tasks.
-- Deploy learned policies on physical hardware.
-- Implement visual task completion verification.
-- Develop an agent harness for multi-step execution and recovery.
-- Evaluate the contribution of feedback and planning.
+The learned grasp policy moves the arm. The language model never does. Everything between the two is ordinary code that checks, limits and records.
 
-## Proposed System Architecture
+## Structure
 
 ```mermaid
 flowchart TD
-    A[Task Instruction] --> B[Agent Planner]
-    B --> C[Skill Selection]
-    C --> D[ACT Policy]
-    D --> E[SO-101 Robot]
-    E --> F[Physical Environment]
-    F --> G[Camera Observation]
-    G --> H[Visual Perception]
-    H --> I[Result Verification]
-    I -->|Success| J[Update Task State]
-    I -->|Recoverable Failure| K[Recovery and Retry]
-    I -->|Unsafe or Unknown| L[Stop and Request Assistance]
-    K --> B
-    J -->|Remaining Tasks| B
-    J -->|All Tasks Completed| M[Task Complete]
+    P["Person"] -->|"sentence"| L["Planner<br/>language model or fixed rules"]
+    L -->|"goal"| C{"Person confirms"}
+    C --> R["Rules in code<br/>only balls in the goal, retry limit,<br/>when to call a person"]
+    L -->|"observe, pick_and_place,<br/>go_home, stop"| R
+    R --> T["Tools<br/>time limits, stop, result check"]
+    T --> V["Front camera<br/>where is each ball?"]
+    T --> A["ACT policy<br/>proposes the next arm target"]
+    A --> W["Check before closing<br/>wrist camera, small corrections"]
+    W --> S["SO-101 arm"]
+    S --> V
+    V -->|"in the box, on the mat, unclear"| T
+    T -->|"status and reason"| L
+    R -->|"not safe or not clear"| H["Stop and ask a person"]
 ```
 
-The architecture above represents the planned system.
-Current implementation progress is tracked below.
+| Layer | Decides | Code |
+| --- | --- | --- |
+| Planner | which balls, in what order, what to try next | [llm_planner.py](src/agent/llm_planner.py), [planner.py](src/agent/planner.py) |
+| Rules | which calls are allowed, how often to retry, when to ask a person | [retry.py](src/agent/retry.py) |
+| Tools | time limits, stopping, whether it really worked | [tools.py](src/agent/tools.py) |
+| Perception | where each ball is, from the front camera | [balls.py](src/perception/balls.py) |
+| Policy | the next arm target, 30 times a second | [marked_act.py](src/robot/marked_act.py) |
+| Check before closing | whether the ball is between the fingers, small corrections | [grasp_check](src/robot/grasp_check) |
 
-## Development Roadmap
+Four design decisions:
 
-### Phase 1 — Hardware and Teleoperation
+- **"The policy finished" is not success.** The tool looks at the picture again and checks the gripper. It may also answer `uncertain`.
+- **The camera is the state.** There is no state file, so a restart does not pick a ball that is already in the box.
+- **The language model cannot loosen a limit.** Allowed balls, the number of tries, stopping and unlocking are enforced in code. It sees text only, no pictures.
+- **Only a person can unlock** the arm after a stop or a hardware fault.
 
-- [x] Assemble SO-101 leader and follower arms
-- [x] Configure servo IDs
-- [x] Calibrate both robotic arms
-- [x] Establish real-time teleoperation
-- [x] Implement motor telemetry diagnostics
-- [x] Investigate lifting performance
+The full reasons are in the [design summary](docs/ball_tools.md) ([longer version in Chinese](docs/ball_tools.zh-CN.md)).
 
-### Phase 2 — Perception and Data Collection
+## Results on the real arm
 
-- [x] Integrate wrist and overhead RGB cameras
-- [x] [Verify dual-camera recording during teleoperation](docs/experiment_log.md#exp-005--dual-camera-integration)
-- [ ] Validate camera observations against joint states and actions
-- [ ] Record five pilot demonstrations
-- [ ] Collect the first 50 successful demonstrations
-- [ ] Validate dataset quality
+All tests were run on one table, with one box and pink, blue and green balls. Rules, layouts and code version were fixed before each test. Intervals are 95% Wilson intervals.
 
-### Phase 3 — Imitation Learning
+| Test | Planner | Result | Interval | Data |
+| --- | --- | --- | --- | --- |
+| Ten new instructions | language model | 10 of 10 | 72% to 100% | [rows](scripts/evaluation/order_test/results_1.csv) |
+| Three balls, first test | fixed rules | 9 of 10 rounds, 29 of 30 balls | rounds 60% to 98% | [rows](docs/experiments/round_test/2026-12-26.csv) |
+| Three balls, second test | fixed rules | stopped after 7 rounds, 4 good, **no rate** | | [rows](docs/experiments/round_test/2026-12-26_test2_stopped.csv) |
+| Three balls, third test | fixed rules | 8 of 10 rounds, 28 of 30 balls | rounds 49% to 94% | [rows](docs/experiments/round_test/2026-12-26_test3.csv) |
 
-- [ ] Train an ACT baseline
-- [ ] Deploy the policy on the physical robot
-- [ ] Evaluate pick-and-place performance
-- [ ] Analyze failure cases
-- [ ] Train a second manipulation skill
+The program changed between the tests, so they must not be added up.
 
-### Phase 4 — Agent Harness
+**Ten instructions.** Eight asked for something the arm can do, for example "put away the ball that has the colour of grass" (in Chinese). Two should not be carried out: one was unclear, one was impossible. The planner asked back once and refused once, and the arm did not move. All 16 balls were held at the first try. Of the balls that had to stay, 7 could be measured, and none moved more than 0.04 cm. The model took 2.5 s per reply (median). A person confirmed every goal before the arm moved, so this is not a test without supervision.
 
-- [ ] Implement skill execution interfaces
-- [ ] Implement visual result verification
-- [ ] Add persistent task state
-- [ ] Implement bounded retries and failure recovery
-- [ ] Demonstrate multi-step manipulation
+**In simulation,** with the real language model and a simulated table, the planner solved 11 of 11 cases once each. The fixed rules solved 2 of 11, because they cannot read instructions.
 
-### Phase 5 — Evaluation
+## What did not work
 
-- [ ] Evaluate individual manipulation skills
-- [ ] Compare fixed-sequence and feedback-based execution
-- [ ] Evaluate LLM-based skill planning
-- [ ] Measure recovery success, latency and intervention rates
+- **The second ball always failed at first.** The recordings that were checked all started with an empty box. The policy apparently took "ball in the box" for "done". Painting the balls already in the box out of the policy's picture fixed it. [Details](docs/ball_tools.md#why-the-second-ball-failed)
+- **The check before closing is not proven.** With it 34 of 36 grasps held, without it 28 of 36 (exact p = 0.109). It stays on because it also recognises a missed grasp.
+- **More recordings near the base showed no clear gain.** In a small comparison with the same three layouts, the new policy held 9 of 9 balls. The old one held 9 of 10, with one ball pushed away. That is too few to tell them apart.
+- **SmolVLA ignored the text.** After fine-tuning, with new layouts it moved towards the named ball in 49% of the offline test cases, which is chance. It had memorised the recordings. A second recipe is prepared.
+
+## Limits
+
+- One table, one box, three colours, and only places inside the recorded area.
+- Balls that touch each other are not picked. The program stops and asks.
+- The planner is a cloud model, so it needs a network connection.
+- Changing the instruction while the arm moves works in simulation only and is on a separate branch.
+
+## Repository
+
+```text
+src/agent/        planners, rules, tools
+src/perception/   finding the balls in the front picture
+src/robot/        arm, policy, check before closing
+scripts/          programs to run the arm, tests, recording, training
+tests/            unit tests and simulated runs
+docs/             design notes, experiments, hardware
+```
+
+The recordings and the trained weights are **not** in the repository, so the arm programs do not run from a fresh clone. The tests without hardware use a simulated arm:
+
+```bash
+bash scripts/test_without_hardware.sh
+```
+
+With the arm, the weights and the cameras in place:
+
+```bash
+bash scripts/run_agent.sh --order "Green ball first, then the blue one."
+```
+
+The arm moves after the goal is confirmed. Clear the table and keep the power switch within reach.
 
 ## Hardware
 
-| Component | Specification |
-|-----------|---------------|
-| Robot | SO-101 Leader and Follower |
-| Servo Family | Feetech STS3215 |
-| Follower Power Supply | 5V 4A |
-| GPU | NVIDIA GeForce RTX 4080 |
-| GPU Memory | 16 GB |
-| Camera System | [Wrist and overhead RGB cameras](docs/hardware_setup.md#camera-configuration), 640 × 480 MJPG input |
+| Part | |
+| --- | --- |
+| Arms | SO-101 leader and follower, Feetech STS3215 servos |
+| Cameras | one fixed in front, one on the wrist, 640 × 480 |
+| Computer | Ubuntu 22.04, NVIDIA RTX 4080 (16 GB) |
+| Software | Python 3.12, LeRobot 0.7.1 |
+| Demonstrations | 185 teleoperated recordings for the policy used in the tests, some of them held out |
 
-### Assembly photos
+<details>
+<summary>Assembly photos</summary>
 
 The two arms each use six servos. The labels keep the leader and follower sets separate while assigning the same joint IDs on both arms.
 
@@ -125,139 +139,14 @@ The two arms each use six servos. The labels keep the leader and follower sets s
 | **3. Arm assembly** | **4. Cable routing** |
 | [![Partially assembled black arm with the servo horn exposed](assets/images/hardware/arm-assembly.jpg)](assets/images/hardware/arm-assembly.jpg) | [![Servo leads routed along the leader arm from the base to the handle](assets/images/hardware/cable-routing.jpg)](assets/images/hardware/cable-routing.jpg) |
 
-[Joint IDs and hardware configuration](docs/hardware_setup.md#motor-mapping)
+</details>
 
-## Software Environment
+At the beginning the shoulder and elbow could hardly lift the arm. Measuring voltage, current and drive showed that a software limit on each step was a main reason. With a larger limit the arm lifted normally: [the investigation](docs/troubleshooting.md).
 
-| Component | Version |
-|-----------|---------|
-| Ubuntu | 22.04 LTS |
-| Python | 3.12 |
-| LeRobot | 0.7.1 |
-| PyTorch | 2.15.0+cu132 |
+## More documents
 
-See the [environment setup](docs/environment_setup.md)
-for additional details.
+[Hardware setup](docs/hardware_setup.md) · [Environment](docs/environment_setup.md) · [Troubleshooting](docs/troubleshooting.md) · [Experiment log](docs/experiment_log.md)
 
-## Engineering Highlight
+## Built on
 
-### Investigating Insufficient Servo Lifting Performance
-
-During hardware commissioning, the shoulder and elbow joints
-experienced difficulty lifting against gravity.
-
-Custom telemetry scripts were developed to investigate voltage,
-current feedback, motor drive duty cycle, and position tracking.
-
-![Motor telemetry comparison](assets/diagrams/so101-3-vs-5.svg)
-
-| Metric | 3° Limit | 5° Limit |
-|--------|---------:|---------:|
-| Shoulder current | 58.5 mA | 149.5 mA |
-| Elbow current | 65.0 mA | 169.0 mA |
-| Drive duty cycle | 15.2% | 24.0% |
-
-Measurements represent selected stationary tracking-error intervals.
-The physical configurations differed between runs.
-
-Increasing the relative target limit improved motor output.
-A subsequent manual test at 15° restored lifting performance
-under the tested conditions.
-
-[Read the complete engineering analysis](docs/troubleshooting.md)
-
-## Repository Structure
-
-```text
-so101-agent-harness/
-├── assets/           # Experimental charts and visual assets
-├── configs/          # Configuration templates
-├── docs/             # Documentation and experiment records
-├── scripts/
-│   ├── diagnostics/  # Hardware telemetry and diagnostics
-│   ├── collect_data/ # Demonstration collection
-│   ├── training/     # Policy training
-│   └── evaluation/   # Policy evaluation
-├── src/
-│   ├── perception/   # Visual perception
-│   ├── skills/       # Manipulation skill interfaces
-│   └── agent/        # Planning and recovery
-├── tests/            # Automated tests
-└── requirements.txt
-```
-
-Some directories are placeholders for planned development.
-
-## Getting Started
-
-### Environment
-
-The current development environment uses Conda.
-
-```bash
-conda activate lerobot
-```
-
-A dependency snapshot is provided in `requirements.txt`.
-Clean installation remains to be verified.
-
-### Hardware Configuration
-
-Create a local configuration from the provided template
-when setting up a new machine.
-
-```bash
-mkdir -p configs/local
-cp -n configs/robot.env.example configs/local/robot.env
-```
-
-Identify the serial devices.
-
-```bash
-ls -l /dev/serial/by-id/
-```
-
-Edit `configs/local/robot.env` with the correct device identifiers
-and load the configuration.
-
-```bash
-source configs/local/robot.env
-```
-
-### Safety
-
-The motor diagnostics initiate physical robot teleoperation.
-The wrist and dual-camera recorders operate independently of the arms.
-
-Before operating the robot:
-
-- Verify device assignments and calibration.
-- Align the leader and follower arms.
-- Clear the robot workspace.
-- Keep the power disconnect accessible.
-- Stop execution if unexpected motion occurs.
-
-## Documentation
-
-| Document | Description |
-|----------|-------------|
-| [Hardware Setup](docs/hardware_setup.md) | Robot configuration and calibration |
-| [Environment Setup](docs/environment_setup.md) | Software and GPU configuration |
-| [Troubleshooting](docs/troubleshooting.md) | Engineering investigations |
-| [Experiment Log](docs/experiment_log.md) | Experimental history and planned evaluations |
-
-## Current Milestone
-
-**v0.1.0 — Hardware Bring-up and Teleoperation**
-
-Both cameras captured a successful green-ball pick-and-place during
-teleoperation at about 29.5 FPS per view. The next step is to record
-five pilot demonstrations with camera images, joint states and actions.
-
-## Acknowledgements
-
-This project builds on the following open-source resources:
-
-- [Hugging Face LeRobot](https://github.com/huggingface/lerobot)
-- [TheRobotStudio SO-ARM100 and SO-101](https://github.com/TheRobotStudio/SO-ARM100)
-- [Action Chunking with Transformers](https://github.com/tonyzhaozh/act)
+[Hugging Face LeRobot](https://github.com/huggingface/lerobot) · [SO-ARM100 and SO-101](https://github.com/TheRobotStudio/SO-ARM100) · [Action Chunking with Transformers](https://github.com/tonyzhaozh/act)
