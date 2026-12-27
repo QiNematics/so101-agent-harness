@@ -8,6 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
+if not (Path.home() / "three_balls/mark").exists():
+    raise unittest.SkipTest("要用仓库外面的录制和标球程序")
 NEAR = Path(__file__).resolve().parents[2] / "scripts/recording/near"
 sys.path.insert(0, str(NEAR))
 import compare_rules as rules  # noqa: E402

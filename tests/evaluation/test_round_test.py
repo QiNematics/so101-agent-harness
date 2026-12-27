@@ -115,6 +115,7 @@ class Pressed(unittest.TestCase):
         self.assertEqual((green["color"], green["off"], green["ok"]), ("green", None, False))
 
 
+@unittest.skipUnless((Path.home() / "three_balls/mark").exists(), "要用仓库外面的模型")
 class Frozen(unittest.TestCase):
     def test_any_change_is_noticed(self):
         with tempfile.TemporaryDirectory() as d:

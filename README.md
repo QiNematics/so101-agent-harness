@@ -104,7 +104,7 @@ tests/            unit tests and simulated runs
 docs/             design notes, experiments, hardware
 ```
 
-The recordings and the trained weights are **not** in the repository, so the arm programs do not run from a fresh clone. The tests without hardware use a simulated arm:
+The recordings and the trained weights are **not** in the repository, so the arm programs do not run from a fresh clone. The tests use a simulated arm and no hardware. They need Linux, `bwrap` and an environment with LeRobot (set `PYTHON` to its interpreter). Tests that need the private recordings are skipped:
 
 ```bash
 bash scripts/test_without_hardware.sh

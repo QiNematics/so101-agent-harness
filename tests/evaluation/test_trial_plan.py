@@ -8,6 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
+if not (Path.home() / "three_balls/mark").exists():
+    raise unittest.SkipTest("要用仓库外面的录制和标球程序")
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/recording/near"))
 from make_near_plan import COLORS, REST_TEST, TEST_CM, allowed, apart, too_like, within  # noqa: E402
