@@ -86,7 +86,7 @@ The program changed between the tests, so they must not be added up.
 - **The second ball always failed at first.** The recordings that were checked all started with an empty box. The policy apparently took "ball in the box" for "done". Painting the balls already in the box out of the policy's picture fixed it. [Details](docs/ball_tools.md#why-the-second-ball-failed)
 - **The check before closing is not proven.** With it 34 of 36 grasps held, without it 28 of 36 (exact p = 0.109). It stays on because it also recognises a missed grasp.
 - **More recordings near the base showed no clear gain.** In a small comparison with the same three layouts, the new policy held 9 of 9 balls. The old one held 9 of 10, with one ball pushed away. That is too few to tell them apart.
-- **SmolVLA ignored the text.** After fine-tuning, with new layouts it moved towards the named ball in 49% of the offline test cases, which is chance. It had memorised the recordings. A second recipe is prepared.
+- **SmolVLA ignored the text.** After fine-tuning, with new layouts it moved towards the named ball in 49% of the offline test cases, which is chance. It had memorised the recordings. A second recipe, built so that the picture alone no longer gives the answer, did not help: 49% with new layouts and 47% with trained ones, against a pass mark of 85% fixed before training. I found no bug. The model may be too small or the data too few, but that is not proven, so I stopped there.
 
 ## Limits
 
