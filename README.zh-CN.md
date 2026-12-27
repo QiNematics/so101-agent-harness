@@ -152,3 +152,7 @@ bash scripts/run_agent.sh --order "先收绿球，再收蓝球"
 ## 用到的开源项目
 
 [Hugging Face LeRobot](https://github.com/huggingface/lerobot) · [SO-ARM100 和 SO-101](https://github.com/TheRobotStudio/SO-ARM100) · [Action Chunking with Transformers](https://github.com/tonyzhaozh/act)
+
+## 许可证
+
+[MIT](LICENSE)

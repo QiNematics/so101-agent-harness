@@ -152,3 +152,7 @@ At the beginning the shoulder and elbow could hardly lift the arm. Measuring vol
 ## Built on
 
 [Hugging Face LeRobot](https://github.com/huggingface/lerobot) · [SO-ARM100 and SO-101](https://github.com/TheRobotStudio/SO-ARM100) · [Action Chunking with Transformers](https://github.com/tonyzhaozh/act)
+
+## License
+
+[MIT](LICENSE)
