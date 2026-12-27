@@ -7,15 +7,15 @@
 
 English | [中文](README.zh-CN.md)
 
-I built a ball-collecting system that understands plain language, using the open-source SO-101 robot arm. If I tell it "Green ball first, then the blue one. Don't touch the pink one.", it puts the balls into the box in that order and leaves the pink one alone.
+I built a ball-collecting system that follows a typed sentence, using the open-source SO-101 robot arm. If I type "Green ball first, then the blue one. Don't touch the pink one.", it puts the balls into the box in that order and leaves the pink one alone.
 
-The system has three parts. A large language model only decides which balls to collect and in what order. An ACT policy, trained by imitation learning, does the grasping. A checking program looks at whether the hand is lined up before the gripper closes, and afterwards confirms that the ball really is in the box. If the grasp missed, it tries again; if it cannot handle the situation, it calls a person. The language model does not control the joints directly, so a mistake in what it says does not make the arm move wildly.
+The system has three parts. A large language model only decides which balls to collect and in what order. An ACT policy, trained by imitation learning, does the grasping. A checking program looks at whether the hand is lined up before the gripper closes, and afterwards confirms that the ball really is in the box. If the grasp missed, it tries again; if it cannot handle the situation, it calls a person. The language model does not control the joints directly: at worst it chooses the wrong ball. It does not decide how the arm moves, and I confirm the goal before anything moves.
 
 On the real arm I tested ten new instructions that were fixed in advance. All ten succeeded, and I confirmed the goal each time before the arm moved. The sample is small, and the tests that failed and the parts that did not work are described below as well.
 
 I recorded the training data myself and set the rules for retrying and for calling a person. Most of the remaining code was written together with Claude Code.
 
-I did this project to understand how a robot system fits together, from classical control and imitation learning to planning with a large language model. What surprised me most is that even the simple ACT policy generalises to some extent: when a ball lies in a place that did not appear in the recordings, it still grasps it most of the time.
+I did this project to understand how a robot system fits together, from classical control and imitation learning to planning with a large language model. What surprised me most is that even the simple ACT policy generalises to some extent: inside the recorded area, when a ball lies in a place that was not recorded, it still grasps it most of the time.
 
 ![The arm puts the green ball and then the blue ball into the box and leaves the pink one](assets/demo/order_green_blue.gif)
 
