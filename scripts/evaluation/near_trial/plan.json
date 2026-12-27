@@ -1,0 +1,97 @@
+{
+ "seed": 20261228,
+ "model": "act_marked_near",
+ "checkpoint": 100000,
+ "layouts": [
+  {
+   "balls_cm": {
+    "pink": [
+     31.5,
+     2.25
+    ],
+    "blue": [
+     33.25,
+     8.25
+    ],
+    "green": [
+     37.5,
+     3.75
+    ]
+   },
+   "tries": [
+    {
+     "color": "pink",
+     "where": "右下角"
+    },
+    {
+     "color": "blue",
+     "where": "右下角左边"
+    },
+    {
+     "color": "green",
+     "where": "别处"
+    }
+   ]
+  },
+  {
+   "balls_cm": {
+    "pink": [
+     24.0,
+     11.5
+    ],
+    "blue": [
+     33.5,
+     4.0
+    ],
+    "green": [
+     28.75,
+     7.75
+    ]
+   },
+   "tries": [
+    {
+     "color": "blue",
+     "where": "右下角"
+    },
+    {
+     "color": "green",
+     "where": "右下角左边"
+    },
+    {
+     "color": "pink",
+     "where": "别处"
+    }
+   ]
+  },
+  {
+   "balls_cm": {
+    "pink": [
+     27.5,
+     7.75
+    ],
+    "blue": [
+     32.75,
+     11.0
+    ],
+    "green": [
+     33.75,
+     4.0
+    ]
+   },
+   "tries": [
+    {
+     "color": "green",
+     "where": "右下角"
+    },
+    {
+     "color": "pink",
+     "where": "右下角左边"
+    },
+    {
+     "color": "blue",
+     "where": "别处"
+    }
+   ]
+  }
+ ]
+}
