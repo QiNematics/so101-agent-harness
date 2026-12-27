@@ -22,6 +22,8 @@ from pathlib import Path
 here = Path(__file__).parent
 if sys.argv[1:] == ["auth", "status"]:
     print((here / "status").read_text()); sys.exit()
+if sys.argv[1:] == ["--version"]:
+    print("fake"); sys.exit()
 with open(here / "asked", "a") as f:
     f.write(json.dumps({{"args": sys.argv[1:], "text": sys.stdin.read(), "env": sorted(os.environ), "files": os.listdir()}}) + "\\n")
 answers = (here / "answers").read_text().splitlines()

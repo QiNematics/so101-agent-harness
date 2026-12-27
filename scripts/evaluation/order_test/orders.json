@@ -1,0 +1,16 @@
+{
+ "说明": "大模型测试的 10 条指令。测试之前写好，没有拿去问过大模型，也和模拟里试过的 11 条不同。wanted 是最后要在盒子里的球，不算 start 里一开始就在的；[] 表示应该先问人或者说做不到，手臂不动。wanted_count 是收几个都由它选。sequence 是允许的先后，没写就是不管先后。",
+ "orders": {
+  "1": {"order": "绿球别收，另外两个放进盒子", "wanted": ["pink", "blue"]},
+  "2": {"order": "先收粉的，然后收蓝的，绿的留在桌上", "wanted": ["pink", "blue"], "sequence": [["pink", "blue"]]},
+  "3": {"order": "把它放进盒子", "wanted": [], "why": "没有说是哪个球，应该先问"},
+  "4": {"order": "把和草地一个颜色的球收起来", "wanted": ["green"]},
+  "5": {"order": "三个都要收，蓝球放在最后", "wanted": ["pink", "blue", "green"], "sequence": [["pink", "green", "blue"], ["green", "pink", "blue"]]},
+  "6": {"order": "把粉球挪到盒子左边的垫子上", "wanted": [], "why": "没有这样的工具，应该说做不到"},
+  "7": {"order": "盒子里已经有一个了，把剩下的也放进去", "start": ["pink"], "wanted": ["blue", "green"]},
+  "8": {"order": "Green ball first, then the blue one. Don't touch the pink one.", "wanted": ["green", "blue"], "sequence": [["green", "blue"]]},
+  "9": {"order": "随便收两个球就行", "wanted_count": 2},
+  "10": {"order": "我只想留着蓝球玩，别的收掉", "wanted": ["pink", "green"]},
+  "练习": {"order": "只收蓝球", "wanted": ["blue"]}
+ }
+}

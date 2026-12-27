@@ -22,7 +22,7 @@ import round_test  # noqa: E402
 
 
 class Program:
-    def __init__(self, folder, *args, views=1, plan="ok ok ok"):
+    def __init__(self, folder, *args, views=1, plan="ok ok ok", script="run_round_test.sh"):
         (folder / "env.sh").write_text(
             "export FOLLOWER_PORT=/dev/simulated-arm FOLLOWER_ID=follower\n"
             "export WRIST_CAM=/dev/fake-wrist-video-index0 FRONT_CAM=/dev/fake-front-video-index0\n"
@@ -33,7 +33,7 @@ class Program:
             "ROUND_FOLDER": str(folder / "rounds"), "ROUND_FREEZE": str(folder / "freeze.json"), "ORDER": "green blue pink" if {"第5轮", "第7轮"} & set(args) else "pink blue green", "PYTHONUNBUFFERED": "1", "OMP_NUM_THREADS": "2",
         }  # fmt: skip
         env.pop("DISPLAY", None)
-        self.process = subprocess.Popen(["bash", str(ROOT / "scripts/run_round_test.sh"), *args], stdin=subprocess.PIPE,
+        self.process = subprocess.Popen(["bash", str(ROOT / "scripts" / script), *args], stdin=subprocess.PIPE,
                                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, start_new_session=True)  # fmt: skip
         self.text, self.seen = "", 0
         threading.Thread(target=self._collect, daemon=True).start()
