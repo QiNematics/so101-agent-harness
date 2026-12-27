@@ -149,6 +149,11 @@ class BallTools:
                 self._lock.release()
         return ToolResult("stop", status, reason, detail, None, self.clock.monotonic() - began)
 
+    @property
+    def stopped(self) -> bool:
+        """已经锁定，要由人解锁。等大模型回答时也要看它，免得人按了停还在等。"""
+        return self._stopped.is_set()
+
     # ---- 只给人用，不要交给规划器 ----
 
     def unlock(self) -> None:

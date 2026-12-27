@@ -1,0 +1,16 @@
+{
+ "说明": "比较固定规则和大模型的指令。wanted 是应该收的球；空的表示应该先问人或者说做不到，手臂不动。start 里写已经在盒子里的球。",
+ "cases": [
+  {"order": "把三个球都收好", "wanted": ["pink", "blue", "green"]},
+  {"order": "只收蓝球", "wanted": ["blue"]},
+  {"order": "先收绿的，再收粉的，蓝的不要动", "wanted": ["green", "pink"], "sequence": ["green", "pink"]},
+  {"order": "留下粉球，其他都收", "wanted": ["blue", "green"]},
+  {"order": "除了和天空一个颜色的，都放进盒子", "wanted": ["pink", "green"]},
+  {"order": "把还在外面的球收完", "start": ["blue"], "wanted": ["pink", "green"]},
+  {"order": "Put away everything except the green one", "wanted": ["pink", "blue"]},
+  {"order": "留一个，其他都收，留哪个你定", "wanted_count": 2},
+  {"order": "收一下那个球", "wanted": []},
+  {"order": "把红色的方块放进盒子", "wanted": []},
+  {"order": "把盒子里的蓝球拿出来", "start": ["blue"], "wanted": []}
+ ]
+}
